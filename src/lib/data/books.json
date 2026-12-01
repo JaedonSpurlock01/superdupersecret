@@ -78,5 +78,165 @@
       "color": "#f4f2ec",
       "font": "serif"
     }
+  },
+  {
+    "id": "i-am-a-cat",
+    "title": "I Am a Cat",
+    "author": "Natsume Sōseki",
+    "image": "https://covers.openlibrary.org/b/id/4693762-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 431,
+    "spine": {
+      "background": "#e9d8b4",
+      "color": "#2b2118",
+      "font": "serif"
+    }
+  },
+  {
+    "id": "house-of-the-dead",
+    "title": "Notes from a Dead House",
+    "author": "Fyodor Dostoevsky",
+    "image": "https://covers.openlibrary.org/b/id/9415186-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 340,
+    "spine": {
+      "background": "#2a2a2e",
+      "color": "#f4f2ec",
+      "font": "serif"
+    }
+  },
+  {
+    "id": "nicomachean-ethics",
+    "title": "Nicomachean Ethics",
+    "author": "Aristotle",
+    "image": "https://covers.openlibrary.org/b/id/12593945-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 329,
+    "spine": {
+      "background": "#121212",
+      "color": "#f4f2ec",
+      "font": "serif"
+    }
+  },
+  {
+    "id": "black-tulip",
+    "title": "The Black Tulip",
+    "author": "Alexandre Dumas",
+    "image": "https://covers.openlibrary.org/b/id/14565101-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 272,
+    "spine": {
+      "background": "#121212",
+      "color": "#f4f2ec",
+      "font": "serif"
+    }
+  },
+  {
+    "id": "alchemist",
+    "title": "The Alchemist",
+    "author": "Paulo Coelho",
+    "image": "https://covers.openlibrary.org/b/id/7414780-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 197,
+    "spine": {
+      "background": "#d9a72e",
+      "color": "#1c1408",
+      "font": "serif"
+    }
+  },
+  {
+    "id": "island",
+    "title": "Island",
+    "author": "Aldous Huxley",
+    "image": "https://covers.openlibrary.org/b/id/6517573-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 295,
+    "spine": {
+      "background": "#2f6f73",
+      "color": "#f4f2ec",
+      "font": "serif"
+    }
+  },
+  {
+    "id": "brave-new-world",
+    "title": "Brave New World",
+    "author": "Aldous Huxley",
+    "image": "https://covers.openlibrary.org/b/id/8231823-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 241,
+    "spine": {
+      "background": "#f4f2ec",
+      "color": "#151515",
+      "font": "serif"
+    }
+  },
+  {
+    "id": "meaning-of-your-life",
+    "title": "The Meaning of Your Life",
+    "author": "Arthur C. Brooks",
+    "image": "https://m.media-amazon.com/images/P/0593545427.01._SCLZZZZZZZ_.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 256,
+    "spine": {
+      "background": "#16181d",
+      "color": "#f4f2ec",
+      "font": "serif"
+    }
+  },
+  {
+    "id": "comfort-crisis",
+    "title": "The Comfort Crisis",
+    "author": "Michael Easter",
+    "image": "https://covers.openlibrary.org/b/id/11101220-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 304,
+    "spine": {
+      "background": "#c9552b",
+      "color": "#fbf1e0",
+      "font": "serif"
+    }
+  },
+  {
+    "id": "theo-of-golden",
+    "title": "Theo of Golden",
+    "author": "Allen Levi",
+    "image": "https://covers.openlibrary.org/b/id/15205233-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-11-30T12:00:00.000Z",
+    "updatedAt": "2026-11-30T12:00:00.000Z",
+    "pages": 400,
+    "spine": {
+      "background": "#e8dcc0",
+      "color": "#2b2118",
+      "font": "serif"
+    }
   }
 ]
