@@ -7,7 +7,13 @@
     "status": "finished",
     "summary": "",
     "addedAt": "2025-10-15T12:00:00.000Z",
-    "updatedAt": "2024-10-15T12:00:00.000Z"
+    "updatedAt": "2024-10-15T12:00:00.000Z",
+    "pages": 152,
+    "spine": {
+      "background": "#d63a2f",
+      "color": "#fbe3a1",
+      "font": "serif"
+    }
   },
   {
     "id": "stranger",
@@ -17,7 +23,13 @@
     "status": "finished",
     "summary": "",
     "addedAt": "2025-10-15T12:00:00.000Z",
-    "updatedAt": "2024-10-15T12:00:00.000Z"
+    "updatedAt": "2024-10-15T12:00:00.000Z",
+    "pages": 123,
+    "spine": {
+      "background": "#f4f2ec",
+      "color": "#151515",
+      "font": "serif"
+    }
   },
   {
     "id": "myth-of-sisyphus",
@@ -27,7 +39,13 @@
     "status": "want_to_read",
     "summary": "",
     "addedAt": "2025-10-15T12:00:00.000Z",
-    "updatedAt": "2024-10-15T12:00:00.000Z"
+    "updatedAt": "2024-10-15T12:00:00.000Z",
+    "pages": 212,
+    "spine": {
+      "background": "#16181d",
+      "color": "#f4f2ec",
+      "font": "serif"
+    }
   },
   {
     "id": "count-of-monte-cristo",
@@ -37,7 +55,13 @@
     "status": "want_to_read",
     "summary": "",
     "addedAt": "2026-04-12T12:00:00.000Z",
-    "updatedAt": "2026-04-12T12:00:00.000Z"
+    "updatedAt": "2026-04-12T12:00:00.000Z",
+    "pages": 1276,
+    "spine": {
+      "background": "#121212",
+      "color": "#f4f2ec",
+      "font": "serif"
+    }
   },
   {
     "id": "republic",
@@ -47,6 +71,12 @@
     "status": "reading",
     "summary": "",
     "addedAt": "2026-04-12T12:00:00.000Z",
-    "updatedAt": "2026-04-12T12:00:00.000Z"
+    "updatedAt": "2026-04-12T12:00:00.000Z",
+    "pages": 416,
+    "spine": {
+      "background": "#121212",
+      "color": "#f4f2ec",
+      "font": "serif"
+    }
   }
 ]

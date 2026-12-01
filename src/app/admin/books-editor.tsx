@@ -79,8 +79,8 @@ export function BooksEditor({ initial }: { initial: Book[] }) {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-foreground">
-          {draft.length} books · the home page shows the 3 most recently
-          updated.
+          {draft.length} books · the home page shelf shows them all, most
+          recently updated first.
         </p>
         <Button type="button" variant="outline" size="lg" onClick={addBook}>
           + Add book
@@ -168,6 +168,73 @@ export function BooksEditor({ initial }: { initial: Book[] }) {
                       value={book.image}
                       onChange={(image) => update(book.id, { image })}
                       previewClassName="h-20 w-[54px] rounded-sm"
+                    />
+                  </div>
+                  <TextField
+                    label="Pages"
+                    type="number"
+                    hint="Sets the spine's thickness on the shelf."
+                    value={book.pages ? String(book.pages) : ""}
+                    onChange={(value) =>
+                      update(book.id, {
+                        pages: Number(value) > 0 ? Number(value) : undefined,
+                      })
+                    }
+                  />
+                  <Field label="Spine font">
+                    {(id) => (
+                      <select
+                        id={id}
+                        className={inputClass}
+                        value={book.spine?.font ?? "serif"}
+                        onChange={(e) =>
+                          update(book.id, {
+                            spine: {
+                              ...book.spine,
+                              font: e.target.value as "serif" | "sans",
+                            },
+                          })
+                        }
+                      >
+                        <option value="serif">Serif</option>
+                        <option value="sans">Sans</option>
+                      </select>
+                    )}
+                  </Field>
+                  <TextField
+                    label="Spine colour"
+                    placeholder="#121212 (blank: from the cover)"
+                    value={book.spine?.background ?? ""}
+                    onChange={(background) =>
+                      update(book.id, {
+                        spine: {
+                          ...book.spine,
+                          background: background || undefined,
+                        },
+                      })
+                    }
+                  />
+                  <TextField
+                    label="Spine text colour"
+                    placeholder="#f4f2ec"
+                    value={book.spine?.color ?? ""}
+                    onChange={(color) =>
+                      update(book.id, {
+                        spine: { ...book.spine, color: color || undefined },
+                      })
+                    }
+                  />
+                  <div className="sm:col-span-2">
+                    <ImageInput
+                      label="Spine photo (optional, replaces the drawn spine)"
+                      folder="books"
+                      value={book.spine?.image ?? ""}
+                      onChange={(image) =>
+                        update(book.id, {
+                          spine: { ...book.spine, image: image || undefined },
+                        })
+                      }
+                      previewClassName="h-20 w-4 rounded-sm"
                     />
                   </div>
                   <div className="sm:col-span-2">

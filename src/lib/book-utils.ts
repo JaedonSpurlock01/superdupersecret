@@ -9,6 +9,18 @@ export type Book = {
   summary?: string;
   addedAt: string;
   updatedAt?: string;
+  /** Page count; sets how thick the spine is on the shelf. */
+  pages?: number;
+  /** How the spine looks on the shelf. Unset, it takes the cover's colour. */
+  spine?: BookSpine;
+};
+
+export type BookSpine = {
+  /** A photo of the real spine; replaces the drawn one. */
+  image?: string;
+  background?: string;
+  color?: string;
+  font?: "serif" | "sans";
 };
 
 export const BOOK_STATUS_LABEL: Record<BookStatus, string> = {

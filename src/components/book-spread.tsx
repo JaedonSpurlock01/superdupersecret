@@ -464,7 +464,7 @@ function BookSpread({ ref, book }: { ref: Ref<SpreadHandle>; book: Book }) {
 }
 
 /** Spine and back cover take the cover art's average colour, darkened. */
-function useCoverColor(src: string) {
+export function useCoverColor(src: string) {
   const [color, setColor] = useState("#26262b");
   useEffect(() => {
     let cancelled = false;

@@ -1,4 +1,4 @@
-import type { Book, BookStatus } from "@/lib/book-utils";
+import type { Book, BookSpine, BookStatus } from "@/lib/book-utils";
 
 export type WorkItem = {
   company: string;
@@ -92,6 +92,25 @@ function validateBooks(value: unknown): Book[] {
     };
     if (b.updatedAt)
       book.updatedAt = isoDate(b.updatedAt, `books[${i}].updatedAt`);
+    if (b.pages != null && b.pages !== "") {
+      const pages = Number(b.pages);
+      if (!Number.isInteger(pages) || pages <= 0) {
+        throw new ValidationError(`books[${i}].pages must be a whole number`);
+      }
+      book.pages = pages;
+    }
+    if (b.spine && typeof b.spine === "object") {
+      const s = b.spine as Record<string, unknown>;
+      const spine: BookSpine = {};
+      for (const key of ["image", "background", "color"] as const) {
+        const v = str(s[key] ?? "", `books[${i}].spine.${key}`, {
+          required: false,
+        });
+        if (v) spine[key] = v;
+      }
+      if (s.font === "serif" || s.font === "sans") spine.font = s.font;
+      if (Object.keys(spine).length > 0) book.spine = spine;
+    }
     return book;
   });
 }
