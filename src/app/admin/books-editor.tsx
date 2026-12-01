@@ -216,7 +216,7 @@ export function BooksEditor({ initial }: { initial: Book[] }) {
                   />
                   <TextField
                     label="Spine text colour"
-                    placeholder="#f4f2ec"
+                    placeholder="var(--paper) (white in light mode)"
                     value={book.spine?.color ?? ""}
                     onChange={(color) =>
                       update(book.id, {

@@ -152,7 +152,7 @@ function ShelfBook({
           )}
           style={{
             background: spine.background ?? coverColor,
-            color: spine.color ?? "#f4f2ec",
+            color: spine.color ?? "var(--paper)",
           }}
         >
           {spine.image ? (
