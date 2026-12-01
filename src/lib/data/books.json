@@ -26,7 +26,7 @@
     "updatedAt": "2024-10-15T12:00:00.000Z",
     "pages": 123,
     "spine": {
-      "background": "var(--paper)",
+      "background": "#f4f2ec",
       "color": "#151515",
       "font": "serif"
     }
@@ -43,7 +43,7 @@
     "pages": 212,
     "spine": {
       "background": "#16181d",
-      "color": "var(--paper)",
+      "color": "#f4f2ec",
       "font": "serif"
     }
   },
@@ -59,7 +59,7 @@
     "pages": 1276,
     "spine": {
       "background": "#121212",
-      "color": "var(--paper)",
+      "color": "#f4f2ec",
       "font": "serif"
     }
   },
@@ -75,7 +75,7 @@
     "pages": 416,
     "spine": {
       "background": "#121212",
-      "color": "var(--paper)",
+      "color": "#f4f2ec",
       "font": "serif"
     }
   }
