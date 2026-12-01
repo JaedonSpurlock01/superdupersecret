@@ -65,7 +65,7 @@ export default async function RootLayout({
         </noscript>
       </head>
       <body
-        className={`${geistMono.variable} antialiased dark:bg-neutral-900 bg-neutral-100 font-sans`}
+        className={`${geistMono.variable} antialiased dark:bg-neutral-900 bg-white font-sans`}
       >
         <ThemeProvider>
           <SessionProvider>
