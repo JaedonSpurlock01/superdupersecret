@@ -16,7 +16,3 @@ const sortedBooks: Book[] = [...(booksJson as Book[])].sort(
 export function getAllBooks(): Book[] {
   return [...sortedBooks];
 }
-
-export function getRecentBooks(limit: number): Book[] {
-  return sortedBooks.slice(0, limit);
-}
