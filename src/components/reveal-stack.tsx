@@ -61,6 +61,17 @@ function RevealItem({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    // Anything on screen at load joins the initial stagger, even a sliver at
+    // the bottom edge that the scroll trigger's margin below would skip.
+    const { top, bottom } = el.getBoundingClientRect();
+    if (top < window.innerHeight && bottom > 0) {
+      setAppliedDelay(delay);
+      setInView(true);
+      onRevealRef.current();
+      return;
+    }
+
     const mountedAt = performance.now();
     const observer = new IntersectionObserver(
       ([entry]) => {
