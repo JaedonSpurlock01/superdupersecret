@@ -82,18 +82,37 @@ function RevealItem({
     }
 
     const mountedAt = performance.now();
-    const observer = new IntersectionObserver(
+    const reveal = () => {
+      if (performance.now() - mountedAt < 300) setAppliedDelay(delay);
+      setInView(true);
+      onRevealRef.current();
+      disconnect();
+    };
+    // Reveal once the child crosses a line 12% above the bottom edge, so it
+    // animates where it can be seen. The last child can't always get there:
+    // at full scroll it sits on the page's bottom padding, which on a tall
+    // window is inside that 12%. So a child that is fully on screen reveals
+    // too.
+    const pastLine = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
-        if (performance.now() - mountedAt < 300) setAppliedDelay(delay);
-        setInView(true);
-        onRevealRef.current();
-        observer.disconnect();
+        if (entry.isIntersecting) reveal();
       },
       { rootMargin: "0px 0px -12% 0px" },
     );
-    observer.observe(el);
-    return () => observer.disconnect();
+    // This one also fires on partial entry, so check the ratio.
+    const fullyShown = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= 0.99) reveal();
+      },
+      { threshold: 1 },
+    );
+    const disconnect = () => {
+      pastLine.disconnect();
+      fullyShown.disconnect();
+    };
+    pastLine.observe(el);
+    fullyShown.observe(el);
+    return disconnect;
   }, [delay]);
 
   return (
