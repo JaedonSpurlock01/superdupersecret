@@ -1,9 +1,11 @@
 /**
- * Local dev without Postgres. Comments and the guestbook still show on
- * localhost, running on the sample data below, held in memory: nothing here
- * is saved, a restart forgets it, and none of it is used in production.
+ * Local dev before the local D1 database has its tables. Comments and the
+ * guestbook still show on localhost, running on the sample data below, held
+ * in memory: nothing here is saved, a restart forgets it, and none of it is
+ * used in production.
  *
- * With a database reachable (DATABASE_URL in .env), dev uses that instead.
+ * Once the migrations are applied locally (`npm run db:migrate:local`), dev
+ * uses the local D1 database instead.
  */
 
 import type { CommentsListJson } from "@/lib/comments/api-types";
@@ -14,7 +16,7 @@ import type { GuestbookEntryJson } from "@/lib/guestbook/types";
 
 export const IS_DEV = process.env.NODE_ENV === "development";
 
-/** True on localhost when there is no database to talk to. */
+/** True on localhost when the database is missing or has no tables yet. */
 export async function usingDevFallback(): Promise<boolean> {
   return IS_DEV && !(await isDatabaseAvailable());
 }
@@ -157,7 +159,7 @@ export function devComments(): CommentsListJson {
     comments: [
       {
         id: "sample-c1",
-        body: "This is **sample data**: localhost has no database, so these comments are made up and posting is switched off. Start Postgres to see the real ones.",
+        body: "This is **sample data**: the local database has no tables yet, so these comments are made up and posting is switched off. Run `npm run db:migrate:local` to use a real one.",
         createdAt: ago(1),
         pinned: true,
         author: author("Localhost"),

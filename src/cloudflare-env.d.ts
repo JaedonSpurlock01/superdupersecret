@@ -3,6 +3,6 @@
 // fetch/Response for client components too.
 declare module "cloudflare:workers" {
   export const env: {
-    HYPERDRIVE?: { connectionString: string };
+    DB?: import("@cloudflare/workers-types").D1Database;
   };
 }

@@ -1,4 +1,0 @@
--- AlterTable
-ALTER TABLE "GuestbookEntry" ADD COLUMN     "hue" INTEGER,
-ADD COLUMN     "spotX" DOUBLE PRECISION,
-ADD COLUMN     "spotY" DOUBLE PRECISION;

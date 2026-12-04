@@ -1,4 +1,3 @@
-import { isDatabaseUrlConfigured } from "@/lib/database-url";
 import { getPrismaClient } from "@/lib/prisma";
 
 const TTL_MS = 60_000;
@@ -9,14 +8,12 @@ type CacheEntry = { checkedAt: number; ok: boolean };
 let cache: CacheEntry | null = null;
 
 /**
- * Whether the app can use Postgres for comments, guestbook, and view counts.
+ * Whether the app can use the database for comments, guestbook, and view
+ * counts. The check reads a real table, so a local D1 that hasn't had its
+ * migrations applied counts as unavailable (and localhost shows sample data).
  * Result is cached briefly to avoid hammering the DB on every request.
  */
 export async function isDatabaseAvailable(): Promise<boolean> {
-  if (!isDatabaseUrlConfigured()) {
-    return false;
-  }
-
   const now = Date.now();
   if (cache && now - cache.checkedAt < TTL_MS) {
     return cache.ok;
@@ -30,7 +27,7 @@ export async function isDatabaseAvailable(): Promise<boolean> {
 
   try {
     await Promise.race([
-      prisma.$queryRaw`SELECT 1`,
+      prisma.blogPostView.findFirst({ select: { postSlug: true } }),
       new Promise<never>((_, reject) => {
         setTimeout(() => reject(new Error("timeout")), HEALTH_TIMEOUT_MS);
       }),

@@ -7,7 +7,7 @@ export default defineConfig({
     name: "jaedon-dev",
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-04",
-    // pg, Prisma and Auth.js need Node APIs; this also fills process.env
+    // Prisma and Auth.js need Node APIs; this also fills process.env
     // from the Worker's secrets.
     compatibilityFlags: ["nodejs_compat"],
     domains: ["jaedon.dev", "www.jaedon.dev"],
@@ -27,11 +27,9 @@ export default defineConfig({
       AUTH_SECRET: bindings.secret(),
       AUTH_GITHUB_ID: bindings.secret(),
       AUTH_GITHUB_SECRET: bindings.secret(),
-      // Neon project "jaedon-dev" (free plan). Local dev uses DATABASE_URL.
-      HYPERDRIVE: bindings.hyperdrive({
-        id: "ffde6886d6364f2c87b58f562a6d4a64",
-        dev: { connectionString: process.env.DATABASE_URL },
-      }),
+      // D1 database "jaedon-dev" (free plan). Local dev uses a local copy
+      // in .cloudflare/state; see the README for applying migrations.
+      DB: bindings.d1({ id: "69d8de3a-6343-4c0d-aa93-1341a9fba213" }),
     },
   }),
 });

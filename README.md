@@ -14,7 +14,18 @@ Pushes to `master` deploy automatically through Cloudflare Workers Builds (deplo
 
 ### Database
 
-Comments, likes, view counts and the guestbook use Postgres through Prisma. Production is the Neon project `jaedon-dev` (free plan), reached through the Cloudflare Hyperdrive config `jaedon-dev`. Local dev uses `DATABASE_URL` from `.env`. Apply new migrations to Neon with `DATABASE_URL=<neon url> npx prisma migrate deploy`.
+Comments, likes, view counts and the guestbook use Cloudflare D1 (SQLite) through Prisma and `@prisma/adapter-d1`. Production is the D1 database `jaedon-dev` (free plan), bound to the Worker as `DB` in `cloudflare.config.ts`. Local dev uses a separate, local D1 database in `.cloudflare/state` (it starts empty), so no connection string or `.env` entry is needed.
+
+Migrations are plain SQL files in `prisma/migrations`, applied with the `cf` CLI:
+
+```bash
+npm run db:migrate:local   # apply new migrations to the local database (run once after cloning)
+npm run db:migrate         # apply new migrations to the production database
+```
+
+Until the local database has its tables, localhost shows sample comments and guestbook notes instead (see `src/lib/dev-fallback.ts`).
+
+To change the schema, edit `prisma/schema.prisma`, then write the next migration file with the SQL for the change, for example from `npx prisma migrate diff --from-schema <old schema file> --to-schema prisma/schema.prisma --script` (drop the "Loaded Prisma config" line it prints first). Name it with the next number (`0002_<name>.sql`), apply it locally, and apply it to production before deploying code that needs it.
 
 ### Secrets
 

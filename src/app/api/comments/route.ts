@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
-import type { Comment } from "@/generated/prisma/client";
 import { Prisma } from "@/generated/prisma/client";
 import type { CommentsListJson } from "@/lib/comments/api-types";
 import {
@@ -15,6 +14,8 @@ import { getPrismaClient } from "@/lib/prisma";
 export const runtime = "nodejs";
 
 const REPLY_PAGE = 10;
+/** Thread ids per raw query, under D1's limit on bound values. */
+const RAW_ID_CHUNK = 90;
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -50,20 +51,31 @@ export async function GET(req: Request) {
       return NextResponse.json(body);
     }
 
-    // Only fetch the latest REPLY_PAGE rows per thread (avoids loading every reply when threads are huge).
-    const allReplies = await prisma.$queryRaw<Comment[]>`
-      SELECT "id", "postSlug", "body", "createdAt", "pinned", "parentId", "authorId", "authorName", "authorImage"
-      FROM (
-        SELECT *,
-          ROW_NUMBER() OVER (
-            PARTITION BY "parentId"
-            ORDER BY "createdAt" DESC, "id" DESC
-          ) AS "_reply_rn"
-        FROM "Comment"
-        WHERE "parentId" IN (${Prisma.join(topIds)})
-      ) AS "_sub"
-      WHERE "_reply_rn" <= ${REPLY_PAGE}
-    `;
+    // Only fetch the latest REPLY_PAGE rows per thread (avoids loading every
+    // reply when threads are huge). The raw query picks ids only: D1 returns
+    // raw rows untyped (dates as text, booleans as 0/1), so Prisma loads the
+    // rows themselves. D1 allows 100 bound values a query, hence the chunks.
+    const replyIds: string[] = [];
+    for (let i = 0; i < topIds.length; i += RAW_ID_CHUNK) {
+      const chunk = topIds.slice(i, i + RAW_ID_CHUNK);
+      const rows = await prisma.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM (
+          SELECT "id",
+            ROW_NUMBER() OVER (
+              PARTITION BY "parentId"
+              ORDER BY "createdAt" DESC, "id" DESC
+            ) AS "_reply_rn"
+          FROM "Comment"
+          WHERE "parentId" IN (${Prisma.join(chunk)})
+        ) AS "_sub"
+        WHERE "_reply_rn" <= ${REPLY_PAGE}
+      `;
+      for (const row of rows) replyIds.push(row.id);
+    }
+    const allReplies =
+      replyIds.length === 0
+        ? []
+        : await prisma.comment.findMany({ where: { id: { in: replyIds } } });
 
     const byParent = new Map<string, typeof allReplies>();
     for (const r of allReplies) {
@@ -137,7 +149,7 @@ export async function GET(req: Request) {
     return NextResponse.json(
       {
         error:
-          "Could not load comments. Check DATABASE_URL and that this app can reach your Postgres instance.",
+          "Could not load comments. Check that the D1 binding is set and its migrations are applied.",
         ...(dev ? { detail } : {}),
       },
       { status: 500 },

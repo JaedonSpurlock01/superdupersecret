@@ -3,7 +3,7 @@
 import { createContext, type ReactNode, useContext } from "react";
 
 type DatabaseFeaturesValue = {
-  /** Postgres is configured and responding (cached server-side). */
+  /** The D1 database is bound and responding (cached server-side). */
   databaseAvailable: boolean;
 };
 
