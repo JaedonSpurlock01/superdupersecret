@@ -6,37 +6,35 @@ import Section from "./section";
 /**
  * Words in the About copy that reveal a photo on hover or focus, and open it
  * on click. Keep these in sync with the text in about.json.
- *
- * TODO: fill in the bracketed places and dates.
  */
 const WORD_PHOTOS: Record<string, AboutPhoto> = {
   "rock climbing": {
     src: "/photos/climbing.jpg",
     alt: "Lead climbing a sunlit rock spire against a deep blue sky",
     caption: "Leading a sun-baked spire.",
-    place: "[where?]",
-    date: "[when?]",
+    place: "Golden Cliffs, Denver, Colorado",
+    date: "2026",
   },
   skiing: {
     src: "/photos/skiing.jpg",
     alt: "Standing on skis beside the Mammoth Mountain summit sign",
-    caption: "Top of the mountain, Sierra peaks behind.",
-    place: "Mammoth Mountain, CA",
-    date: "[when?]",
+    caption: "Top of Mammoth Ski Resort, Sierra peak behind me.",
+    place: "Mammoth Lakes, CA",
+    date: "2026",
   },
   hiking: {
     src: "/photos/hiking.jpg",
     alt: "Two hikers holding the Mt. Whitney 14,505 ft summit sign",
-    caption: "Summit of Mt. Whitney, 14,505 ft.",
-    place: "Mt. Whitney, CA",
-    date: "[when?]",
+    caption: "Summit of Mount Whitney on college graduation day.",
+    place: "Mount Whitney, CA",
+    date: "2026",
   },
   traveling: {
     src: "/photos/travel.jpg",
     alt: "On a boat at night with a lit-up city skyline behind",
-    caption: "City lights from the water at night.",
-    place: "[where?]",
-    date: "[when?]",
+    caption: "City lights from the ferry at night.",
+    place: "Boston, MA",
+    date: "2026",
   },
 };
 
