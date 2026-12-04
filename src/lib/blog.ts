@@ -80,8 +80,19 @@ function parseBlogFile(raw: string, fallbackSlug: string) {
   };
 }
 
+/**
+ * Posts with `published: false` are unfinished: they live in the repo and the
+ * admin, never on the site. Checked before anything else, since a draft may
+ * still be missing the fields a live post needs.
+ */
+function isUnpublished(raw: string): boolean {
+  return matter(raw).data.published === false;
+}
+
 export async function getAllBlogs(): Promise<BlogListItem[]> {
-  const posts = [...BLOG_FILES].map(([slug, raw]) => parseBlogFile(raw, slug));
+  const posts = [...BLOG_FILES]
+    .filter(([, raw]) => !isUnpublished(raw))
+    .map(([slug, raw]) => parseBlogFile(raw, slug));
 
   return posts
     .sort(
@@ -93,7 +104,7 @@ export async function getAllBlogs(): Promise<BlogListItem[]> {
 
 export async function getBlogBySlug(slug: string): Promise<BlogPost | null> {
   const raw = BLOG_FILES.get(slug);
-  if (raw === undefined) return null;
+  if (raw === undefined || isUnpublished(raw)) return null;
   try {
     return parseBlogFile(raw, slug);
   } catch {

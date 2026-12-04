@@ -131,6 +131,8 @@ function newPost(): BlogDraft {
     summary: "",
     publishedAt: new Date().toISOString(),
     tags: [],
+    // New posts start unpublished, so they can be saved half-written.
+    published: false,
     content: "",
   };
 }
@@ -240,9 +242,13 @@ export function useBlog(initial: AdminBlogListItem[]) {
       ? "The post needs a title"
       : !draft.slug
         ? "The post needs a slug"
-        : !draft.summary.trim()
-          ? "The post needs a summary"
-          : null;
+        : !draft.published
+          ? null // a draft only needs a title and slug
+          : !draft.summary.trim()
+            ? "A published post needs a summary"
+            : !draft.content.trim()
+              ? "A published post needs some content"
+              : null;
 
   return {
     posts,

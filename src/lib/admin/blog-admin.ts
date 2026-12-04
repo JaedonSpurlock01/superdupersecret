@@ -18,6 +18,11 @@ export type AdminBlogPost = {
   publishedAt: string;
   updatedAt?: string;
   tags: string[];
+  /**
+   * False for an unfinished post: kept in the repo and the admin, but left off
+   * the live site. Stored as `published: false`; posts without it are live.
+   */
+  published: boolean;
   content: string;
 };
 
@@ -51,6 +56,7 @@ function parse(slug: string, raw: string): AdminBlogPost {
     publishedAt: toIso(data.publishedAt) ?? new Date(0).toISOString(),
     updatedAt: toIso(data.updatedAt),
     tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
+    published: data.published !== false,
     content: content.replace(/^\n+/, ""),
   };
 }
@@ -85,9 +91,12 @@ function validatePost(input: unknown): AdminBlogPost {
   const title = typeof p.title === "string" ? p.title.trim() : "";
   const summary = typeof p.summary === "string" ? p.summary.trim() : "";
   const content = typeof p.content === "string" ? p.content : "";
+  const published = p.published !== false;
   if (!title) throw new ValidationError("Title is required");
-  if (!summary) throw new ValidationError("Summary is required");
-  if (!content.trim()) throw new ValidationError("Content is required");
+  // A draft can be saved half-written; it needs a summary and a body to go live.
+  if (published && !summary) throw new ValidationError("Summary is required");
+  if (published && !content.trim())
+    throw new ValidationError("Content is required");
   const publishedAt = toIso(p.publishedAt);
   if (!publishedAt) throw new ValidationError("Published date is invalid");
   const tags = Array.isArray(p.tags)
@@ -100,6 +109,7 @@ function validatePost(input: unknown): AdminBlogPost {
     publishedAt,
     updatedAt: toIso(p.updatedAt),
     tags,
+    published,
     content,
   };
 }
@@ -112,6 +122,7 @@ function serialize(post: AdminBlogPost): string {
     tags: post.tags,
   };
   if (post.updatedAt) frontmatter.updatedAt = post.updatedAt;
+  if (!post.published) frontmatter.published = false;
   return matter.stringify(`\n${post.content.trim()}\n`, frontmatter);
 }
 
@@ -149,7 +160,7 @@ export async function saveAdminBlog(
   ];
   if (renamed) changes.push({ path: blogPath(originalSlug), delete: true });
 
-  const verb = originalSlug === null ? "add" : "update";
+  const verb = `${originalSlug === null ? "add" : "update"}${post.published ? "" : " draft"}`;
   const result = await commitRepoFiles(
     changes,
     `content(blog): ${verb} "${post.title}" via admin`,

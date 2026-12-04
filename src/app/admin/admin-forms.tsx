@@ -1,8 +1,6 @@
 "use client";
 
-import { type ReactNode, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import type { ReactNode } from "react";
 import { useCoverColor } from "@/components/book-spread";
 import {
   BOOK_STATUS_LABEL,
@@ -23,7 +21,6 @@ import {
   slugify,
   TagInput,
   TextField,
-  UploadButton,
   ui,
 } from "./shared";
 
@@ -410,6 +407,39 @@ export function BlogMetaForm({
 }) {
   return (
     <div className="@container grid gap-4 @md:grid-cols-2">
+      <Segmented
+        label="Status"
+        className="@md:col-span-2"
+        value={draft.published ? "published" : "draft"}
+        onChange={(status) =>
+          set(
+            status === "published"
+              ? // Going live dates the post today; the date stays editable.
+                { published: true, publishedAt: new Date().toISOString() }
+              : { published: false },
+          )
+        }
+        options={[
+          {
+            value: "draft",
+            label: (
+              <>
+                <span className="size-1.5 rounded-full bg-amber-400" />
+                Draft · only here
+              </>
+            ),
+          },
+          {
+            value: "published",
+            label: (
+              <>
+                <span className="size-1.5 rounded-full bg-emerald-500" />
+                Published · on the site
+              </>
+            ),
+          },
+        ]}
+      />
       <TextField
         label="Title"
         value={draft.title}
@@ -440,7 +470,10 @@ export function BlogMetaForm({
         value={draft.summary}
         onChange={(summary) => set({ summary })}
       />
-      <Field label="Published">
+      <Field
+        label="Published"
+        hint={draft.published ? undefined : "Set to today when you publish."}
+      >
         {(id) => (
           <input
             id={id}
@@ -463,120 +496,6 @@ export function BlogMetaForm({
         value={draft.tags}
         onChange={(tags) => set({ tags })}
       />
-    </div>
-  );
-}
-
-/**
- * MDX source with an image button that inserts at the cursor, and an optional
- * rendered preview: "tabs" switches between them, "split" shows both.
- */
-export function BlogBodyEditor({
-  value,
-  onChange,
-  layout = "tabs",
-  className,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  layout?: "tabs" | "split";
-  className?: string;
-}) {
-  const [tab, setTab] = useState<"write" | "preview">("write");
-  const ref = useRef<HTMLTextAreaElement>(null);
-
-  const insertImage = (url: string) => {
-    const el = ref.current;
-    const at = el ? el.selectionStart : value.length;
-    const snippet = `\n\n![](${url})\n\n`;
-    onChange(value.slice(0, at) + snippet + value.slice(at));
-  };
-
-  const source = (
-    <textarea
-      ref={ref}
-      aria-label="Post content (MDX)"
-      className={cn(
-        inputClass,
-        "min-h-[60vh] flex-1 resize-none rounded-none border-0 bg-transparent px-4 py-4 font-mono text-[13px] leading-relaxed hover:border-0 focus-visible:ring-0 dark:bg-transparent",
-      )}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder="Write Markdown / MDX…"
-    />
-  );
-
-  const rendered = (
-    <div className="min-h-[60vh] flex-1 overflow-auto px-5 py-4">
-      <article className="blog-prose prose prose-neutral max-w-none text-sm dark:prose-invert">
-        <ReactMarkdown remarkPlugins={[remarkGfm]}>{value}</ReactMarkdown>
-      </article>
-    </div>
-  );
-
-  return (
-    <div
-      className={cn(
-        "flex flex-col overflow-hidden rounded-xl border border-neutral-200 dark:border-white/10",
-        className,
-      )}
-    >
-      <div
-        className={cn(
-          "flex items-center gap-1 border-b bg-neutral-50 px-2 py-1.5 dark:bg-white/[0.02]",
-          ui.divider,
-        )}
-      >
-        {layout === "tabs" ? (
-          (["write", "preview"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs capitalize transition-colors",
-                tab === t
-                  ? "bg-white font-medium shadow-xs dark:bg-white/10"
-                  : cn(
-                      ui.muted,
-                      "hover:text-neutral-900 dark:hover:text-white",
-                    ),
-              )}
-            >
-              {t}
-            </button>
-          ))
-        ) : (
-          <span className={cn("px-2 text-xs", ui.muted)}>MDX · Preview</span>
-        )}
-        <span className="ml-auto" />
-        <UploadButton
-          folder="blog"
-          onUploaded={insertImage}
-          className="h-7 border-transparent px-2.5"
-        >
-          Insert image
-        </UploadButton>
-      </div>
-      {layout === "split" ? (
-        <div
-          className={cn(
-            "grid flex-1 divide-x md:grid-cols-2",
-            "divide-neutral-200 dark:divide-white/10",
-          )}
-        >
-          {source}
-          {rendered}
-        </div>
-      ) : tab === "write" ? (
-        source
-      ) : (
-        rendered
-      )}
-      <p className={cn("border-t px-4 py-2 text-xs", ui.divider, ui.faint)}>
-        The preview is approximate: components render on the live site, and MDX
-        is checked when you save.
-      </p>
     </div>
   );
 }

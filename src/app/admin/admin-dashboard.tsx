@@ -8,13 +8,8 @@ import { BOOK_STATUS_LABEL, type Book } from "@/lib/book-utils";
 import type { WorkItem } from "@/lib/content-types";
 import { cn } from "@/lib/utils";
 import { useBlog, useBooks, useWork } from "./admin-data";
-import {
-  BlogBodyEditor,
-  BlogMetaForm,
-  BookForm,
-  StatusDot,
-  WorkForm,
-} from "./admin-forms";
+import { BlogMetaForm, BookForm, StatusDot, WorkForm } from "./admin-forms";
+import { BlogBodyEditor } from "./blog-editor";
 import {
   AdminProvider,
   inputClass,
@@ -355,9 +350,18 @@ function Workbench({ initial }: { initial: Initial }) {
                       }}
                       title={p.title}
                       subtitle={
-                        <span className="truncate">
-                          {formatPostDate(p.publishedAt, "short")} · /blogs/
-                          {p.slug}
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          {!p.published && (
+                            <span className="flex shrink-0 items-center gap-1 text-amber-600 dark:text-amber-400">
+                              <span className="size-1.5 rounded-full bg-amber-400" />
+                              Draft ·
+                            </span>
+                          )}
+                          <span className="truncate">
+                            {p.published &&
+                              `${formatPostDate(p.publishedAt, "short")} · `}
+                            /blogs/{p.slug}
+                          </span>
                         </span>
                       }
                     />
@@ -438,7 +442,13 @@ function Workbench({ initial }: { initial: Initial }) {
               (blog.draft && blog.editing !== null ? (
                 <Detail
                   title={blog.draft.title || "New post"}
-                  href={blog.editing ? `/blogs/${blog.editing}` : undefined}
+                  subtitle={blog.draft.published ? undefined : "Draft"}
+                  // A draft has no live page to visit.
+                  href={
+                    blog.posts.find((p) => p.slug === blog.editing)?.published
+                      ? `/blogs/${blog.editing}`
+                      : undefined
+                  }
                   onBack={() => setShowDetail(false)}
                   onDelete={
                     blog.editing
@@ -459,6 +469,7 @@ function Workbench({ initial }: { initial: Initial }) {
                       isNew={blog.editing === ""}
                     />
                     <BlogBodyEditor
+                      key={blog.editing}
                       value={blog.draft.content}
                       onChange={(content) => blog.set({ content })}
                     />
