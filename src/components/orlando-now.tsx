@@ -1,21 +1,8 @@
 "use client";
 
-import {
-  CloudAngledRainIcon,
-  CloudAngledZapIcon,
-  CloudIcon,
-  CloudLittleRainIcon,
-  CloudSnowIcon,
-  Moon02Icon,
-  MoonCloudIcon,
-  Sun03Icon,
-  SunCloud02Icon,
-} from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useEffect, useState } from "react";
-import { Badge } from "@/components/ui/badge";
 import { currentLocation } from "@/lib/data/location";
-import type { CurrentWeather, WeatherKind } from "@/lib/weather";
+import type { CurrentWeather } from "@/lib/weather";
 
 type LocalClock = {
   /** e.g. "2:14am" */
@@ -96,25 +83,6 @@ function useWeather() {
   return weather;
 }
 
-function weatherIcon(kind: WeatherKind, isDay: boolean) {
-  switch (kind) {
-    case "clear":
-      return isDay ? Sun03Icon : Moon02Icon;
-    case "partly-cloudy":
-      return isDay ? SunCloud02Icon : MoonCloudIcon;
-    case "drizzle":
-      return CloudLittleRainIcon;
-    case "rain":
-      return CloudAngledRainIcon;
-    case "storm":
-      return CloudAngledZapIcon;
-    case "snow":
-      return CloudSnowIcon;
-    default:
-      return CloudIcon;
-  }
-}
-
 function guessWhatImDoing(
   { hour, weekend }: LocalClock,
   weather: CurrentWeather | null,
@@ -155,22 +123,5 @@ export function LocalStatus({ className }: { className?: string }) {
         <span aria-hidden>&nbsp;</span>
       )}
     </p>
-  );
-}
-
-/** Current conditions, shown over the location map. */
-export function WeatherBadge() {
-  const weather = useWeather();
-  if (!weather) return null;
-
-  return (
-    <Badge
-      variant="secondary"
-      className="text-xs text-foreground shadow-sm ring-1 ring-border/60 backdrop-blur border border-border/40 rounded-sm [&>svg]:size-3.5! animate-in fade-in duration-300"
-    >
-      <HugeiconsIcon icon={weatherIcon(weather.kind, weather.isDay)} />
-      <span className="tabular-nums">{weather.temperatureF}°F</span>
-      <span className="text-muted-foreground">· {weather.label}</span>
-    </Badge>
   );
 }

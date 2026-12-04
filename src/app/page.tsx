@@ -57,12 +57,12 @@ export default async function Home() {
 
   return (
     <>
-      <div className="min-h-screen px-4 lg:px-0 grid grid-cols-1 md:grid-cols-5 gap-20 pt-20 pb-20 max-w-4xl mx-auto">
-        <div className="hero-card h-fit md:sticky md:top-6 md:col-span-2">
+      <div className="min-h-screen px-4 flex flex-col gap-16 pt-20 pb-20 max-w-[532px] mx-auto">
+        <div className="hero-card">
           <Info />
         </div>
 
-        <RevealStack className="flex flex-col gap-16 md:col-span-3">
+        <RevealStack className="flex flex-col gap-16">
           {sections.map((section) => (
             <div key={section.id} id={section.id} className="scroll-mt-6">
               {section.content}

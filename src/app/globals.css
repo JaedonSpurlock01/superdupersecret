@@ -1103,37 +1103,6 @@ html[data-blog-flight="close"]::view-transition-new(.blog-flight) {
   animation: fade-in-up 0.5s ease-out both;
 }
 
-/* Match MapLibre controls to dark UI theme. */
-.map-dark .maplibregl-ctrl-group {
-  background-color: oklch(0.205 0 0 / 88%);
-  border: 1px solid oklch(1 0 0 / 18%);
-  box-shadow: 0 2px 12px oklch(0 0 0 / 35%);
-}
-
-.map-dark .maplibregl-ctrl button {
-  color: oklch(0.985 0 0);
-}
-
-.map-dark .maplibregl-ctrl-group button + button {
-  border-top: 1px solid oklch(1 0 0 / 18%);
-}
-
-.map-dark .maplibregl-ctrl-icon {
-  filter: invert(1) brightness(1.25);
-}
-
-.map-dark .maplibregl-ctrl button:hover {
-  background-color: oklch(1 0 0 / 10%);
-}
-
-.map-dark .maplibregl-ctrl button:disabled {
-  color: oklch(0.708 0 0);
-}
-
-.map-dark .maplibregl-ctrl button:disabled .maplibregl-ctrl-icon {
-  filter: invert(1) brightness(0.8);
-}
-
 @layer components {
   .blog-prose h2,
   .blog-prose h3,
