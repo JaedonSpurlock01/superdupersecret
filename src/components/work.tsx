@@ -131,7 +131,7 @@ function DetailCard({
       <div
         ref={boxRef}
         className={cn(
-          "relative overflow-hidden rounded-lg bg-background shadow-xl shadow-black/10 ring-1 ring-border transition-[opacity,scale,height] ease-(--ease-out) motion-reduce:scale-100",
+          "relative overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-xl shadow-black/10 ring-1 ring-border transition-[opacity,scale,height] ease-(--ease-out) motion-reduce:scale-100",
           active === null
             ? "scale-95 opacity-0 duration-150"
             : "scale-100 opacity-100 duration-200",

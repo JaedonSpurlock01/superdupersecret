@@ -216,7 +216,7 @@ function AboutPhotoDialog({
       >
         {/* A print: the photo with its caption on the bottom margin. */}
         <figure
-          className="about-photo-frame w-[min(88vw,26rem)] rounded-md bg-white p-3 pb-4 text-neutral-900 shadow-2xl shadow-black/40 dark:bg-neutral-900 dark:text-neutral-100"
+          className="about-photo-frame w-[min(88vw,26rem)] rounded-md bg-popover p-3 pb-4 text-popover-foreground shadow-2xl shadow-black/40 ring-1 ring-border"
           style={{ viewTransitionName: FRAME_NAME }}
         >
           <div
@@ -247,7 +247,7 @@ function AboutPhotoDialog({
             style={{ viewTransitionName: "about-photo-caption" }}
           >
             <p className="text-sm leading-snug">{photo.caption}</p>
-            <p className="mt-1 text-xs text-neutral-500 tabular-nums">
+            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
               {photo.place} · {photo.date}
             </p>
           </figcaption>
