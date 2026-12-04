@@ -118,7 +118,9 @@ export function useBookSpread(books: Book[]) {
 
   return {
     open,
-    isOpen: (id: string) => openId === id,
+    // Off the shelf from the click until it has landed back: armed before the
+    // opening snapshot, and disarmed only once the closing flight finishes.
+    isAway: (id: string) => openId === id || armedId === id,
     coverProps: (id: string) => ({
       className: cn("book-flight", openId === id && "invisible"),
       style: {

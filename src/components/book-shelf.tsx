@@ -70,7 +70,7 @@ export function BookShelf({ books }: { books: Book[] }) {
             key={book.id}
             book={book}
             pulled={book.id === pulled?.id}
-            open={spread.isOpen(book.id)}
+            away={spread.isAway(book.id)}
             cover={spread.coverProps(book.id)}
             onClick={(button) => {
               if (book.id === pulled?.id) spread.open(book.id, button);
@@ -116,14 +116,14 @@ function spineWidth(book: Book) {
 function ShelfBook({
   book,
   pulled,
-  open,
+  away,
   cover,
   onClick,
 }: {
   book: Book;
   pulled: boolean;
-  /** Open as a spread: its cover has flown off, so hide the spine too. */
-  open: boolean;
+  /** Flying to, open as, or flying back from a spread: hide the spine. */
+  away: boolean;
   cover: { className: string; style: CSSProperties };
   onClick: (button: HTMLButtonElement) => void;
 }) {
@@ -165,7 +165,7 @@ function ShelfBook({
         <span
           className={cn(
             "shelf-spine",
-            open && "invisible",
+            away && "invisible",
             spine.font === "sans" ? "font-sans" : "font-serif",
           )}
           style={{
