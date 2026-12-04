@@ -118,6 +118,7 @@ export function useBookSpread(books: Book[]) {
 
   return {
     open,
+    isOpen: (id: string) => openId === id,
     coverProps: (id: string) => ({
       className: cn("book-flight", openId === id && "invisible"),
       style: {
