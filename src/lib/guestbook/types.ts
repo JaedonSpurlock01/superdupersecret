@@ -3,6 +3,10 @@ export type GuestbookEntryJson = {
   dotId: string;
   name: string;
   message: string;
+  /** The hold's colour on the wall; null on notes from before the wall. */
+  hue: number | null;
+  /** Where the hold sits on the wall; null lets the wall pick a cell. */
+  spot: { x: number; y: number } | null;
   createdAt: string;
 };
 

@@ -1,5 +1,5 @@
 import type { GuestbookEntryJson } from "@/lib/guestbook/types";
-import { GuestbookDeck } from "./guestbook-deck";
+import { GuestbookWall } from "./guestbook-wall";
 import Section from "./section";
 
 export default function Guestbook({
@@ -9,7 +9,7 @@ export default function Guestbook({
 }) {
   return (
     <Section title="GUESTBOOK">
-      <GuestbookDeck initialEntries={entries} />
+      <GuestbookWall initialEntries={entries} />
     </Section>
   );
 }

@@ -54,6 +54,13 @@ model GuestbookEntry {
   dotId     String
   name      String
   message   String
+  /// The hold's colour, an oklch hue from HOLD_HUES. Null on notes left
+  /// before the wall; those get one from their id.
+  hue       Int?
+  /// Where the hold sits on the wall, in wall units. Null: a cell picked
+  /// from the note's id.
+  spotX     Float?
+  spotY     Float?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

@@ -9,6 +9,7 @@ import {
   toThreadJson,
 } from "@/lib/comments/serialize";
 import { isValidBlogSlug } from "@/lib/comments/slug";
+import { devComments, usingDevFallback } from "@/lib/dev-fallback";
 import { getPrismaClient } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -20,6 +21,10 @@ export async function GET(req: Request) {
   const slug = searchParams.get("slug")?.trim() ?? "";
   if (!isValidBlogSlug(slug)) {
     return NextResponse.json({ error: "Invalid slug" }, { status: 400 });
+  }
+
+  if (await usingDevFallback()) {
+    return NextResponse.json(devComments());
   }
 
   const prisma = getPrismaClient();

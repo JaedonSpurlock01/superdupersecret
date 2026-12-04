@@ -10,6 +10,7 @@ import { formatPostDate } from "@/lib/blog-dates";
 import { getPostOutline } from "@/lib/blog-outline";
 import { getBlogPostStats } from "@/lib/blog-stats";
 import { isDatabaseAvailable } from "@/lib/database-availability";
+import { IS_DEV } from "@/lib/dev-fallback";
 import { renderBlogMdx } from "@/lib/mdx/compile-blog-mdx";
 import { BackToWritings, PostStats } from "./post-chrome";
 
@@ -35,13 +36,15 @@ export default async function BlogPostPage({ params }: PageProps) {
 
   const databaseAvailable = await isDatabaseAvailable();
   const stats = databaseAvailable ? await getBlogPostStats(slug) : null;
+  // Localhost always shows comments: sample ones when there is no database.
+  const showComments = databaseAvailable || IS_DEV;
 
   // The rail lists this post's own sections: its header, its top-level
   // headings and, when there are any, the comments.
   const sections = [
     { id: "post-info", label: "Info" },
     ...getPostOutline(post.content),
-    ...(databaseAvailable ? [{ id: "comments", label: "Comments" }] : []),
+    ...(showComments ? [{ id: "comments", label: "Comments" }] : []),
   ];
 
   return (
@@ -100,7 +103,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             {content}
           </article>
 
-          {databaseAvailable && <CommentsSection key="comments" slug={slug} />}
+          {showComments && <CommentsSection key="comments" slug={slug} />}
 
           <div key="footer" className="mt-16">
             <Footer />

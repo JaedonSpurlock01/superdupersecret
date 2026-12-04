@@ -9,10 +9,10 @@ function scrollToTop() {
   window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 }
 
-/** One quiet line under a hairline: the copyright, and a way back up. */
+/** One quiet line: the copyright, and a way back up. */
 export default function Footer() {
   return (
-    <footer className="flex items-center justify-between border-t border-border pt-6 text-xs text-muted-foreground">
+    <footer className="flex items-center justify-between pt-6 text-xs text-muted-foreground">
       {/* The server's year (UTC) and the visitor's can differ around New Year. */}
       <span suppressHydrationWarning>
         © {new Date().getFullYear()} {info.name}

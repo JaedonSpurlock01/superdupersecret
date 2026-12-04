@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
+import { devGuestbook, usingDevFallback } from "@/lib/dev-fallback";
 import { isValidGuestbookDotId } from "@/lib/guestbook/dots";
-import { GUESTBOOK_LIST_MAX, toGuestbookJson } from "@/lib/guestbook/entries";
+import { GUESTBOOK_LIST_MAX } from "@/lib/guestbook/entries";
+import { guestbookSelect, toGuestbookJson } from "@/lib/guestbook/serialize";
 import {
   GUESTBOOK_MESSAGE_MAX,
   GUESTBOOK_NAME_MAX,
   type GuestbookEntryJson,
   type GuestbookListJson,
 } from "@/lib/guestbook/types";
+import { isHoldHue, isWallSpot } from "@/lib/guestbook/wall";
 import { getPrismaClient } from "@/lib/prisma";
 
 export const runtime = "nodejs";
@@ -27,6 +30,14 @@ export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const deviceId = searchParams.get("deviceId")?.trim() ?? "";
 
+  if (await usingDevFallback()) {
+    const body: GuestbookListJson = {
+      entries: devGuestbook.list(),
+      mine: isValidDeviceId(deviceId) ? devGuestbook.mine(deviceId) : null,
+    };
+    return NextResponse.json(body);
+  }
+
   const prisma = getPrismaClient();
   if (!prisma) {
     return NextResponse.json(
@@ -40,13 +51,7 @@ export async function GET(req: Request) {
       deviceId && isValidDeviceId(deviceId)
         ? prisma.guestbookEntry.findUnique({
             where: { deviceId },
-            select: {
-              id: true,
-              dotId: true,
-              name: true,
-              message: true,
-              createdAt: true,
-            },
+            select: guestbookSelect,
           })
         : Promise.resolve(null);
 
@@ -54,13 +59,7 @@ export async function GET(req: Request) {
       prisma.guestbookEntry.findMany({
         orderBy: { createdAt: "desc" },
         take: LIST_MAX,
-        select: {
-          id: true,
-          dotId: true,
-          name: true,
-          message: true,
-          createdAt: true,
-        },
+        select: guestbookSelect,
       }),
       minePromise,
     ]);
@@ -103,6 +102,9 @@ export async function POST(req: Request) {
   const dotId = typeof o.dotId === "string" ? o.dotId.trim() : "";
   const name = typeof o.name === "string" ? o.name.trim() : "";
   const message = typeof o.message === "string" ? o.message.trim() : "";
+  // Both optional: without them the wall picks a colour and a cell.
+  const hue = o.hue ?? null;
+  const spot = o.spot ?? null;
 
   if (!isValidDeviceId(deviceId)) {
     return NextResponse.json({ error: "Invalid device id" }, { status: 400 });
@@ -129,6 +131,26 @@ export async function POST(req: Request) {
     );
   }
 
+  if (hue !== null && !isHoldHue(hue)) {
+    return NextResponse.json({ error: "Invalid hold colour" }, { status: 400 });
+  }
+
+  if (spot !== null && !isWallSpot(spot)) {
+    return NextResponse.json({ error: "Invalid wall spot" }, { status: 400 });
+  }
+
+  const hold = {
+    hue,
+    spotX: spot?.x ?? null,
+    spotY: spot?.y ?? null,
+  };
+
+  if (await usingDevFallback()) {
+    return NextResponse.json({
+      entry: devGuestbook.save(deviceId, { dotId, name, message, ...hold }),
+    });
+  }
+
   const prisma = getPrismaClient();
   if (!prisma) {
     return NextResponse.json(
@@ -145,19 +167,15 @@ export async function POST(req: Request) {
         dotId,
         name,
         message,
+        ...hold,
       },
       update: {
         dotId,
         name,
         message,
+        ...hold,
       },
-      select: {
-        id: true,
-        dotId: true,
-        name: true,
-        message: true,
-        createdAt: true,
-      },
+      select: guestbookSelect,
     });
 
     return NextResponse.json({ entry: toJson(saved) });
@@ -181,6 +199,11 @@ export async function DELETE(req: Request) {
 
   if (!isValidDeviceId(deviceId)) {
     return NextResponse.json({ error: "Invalid device id" }, { status: 400 });
+  }
+
+  if (await usingDevFallback()) {
+    devGuestbook.remove(deviceId);
+    return NextResponse.json({ ok: true });
   }
 
   const prisma = getPrismaClient();

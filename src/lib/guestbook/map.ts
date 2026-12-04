@@ -1,17 +1,16 @@
 /**
- * The guestbook's dot map: where each land dot sits, how a latitude and
- * longitude land on it, and which city a dot is near. Entries store only a
- * dot id; everything shown about a place is worked out from that here.
+ * Where a guestbook note was left from. Entries store a dot id: a point on a
+ * dot map of the world's land. This works out how a latitude and longitude
+ * land on it, which city a dot is near, and the visitor's likely dot.
  */
 
-import { currentLocation } from "@/lib/data/location";
 import mapData from "@/lib/data/map.json";
 
 export type Dot = { id: string; x: number; y: number };
 
 const POINTS = mapData.points as Record<string, { x: number; y: number }>;
 
-export const DOTS: Dot[] = Object.entries(POINTS).map(([id, p]) => ({
+const DOTS: Dot[] = Object.entries(POINTS).map(([id, p]) => ({
   id,
   x: p.x,
   y: p.y,
@@ -19,17 +18,6 @@ export const DOTS: Dot[] = Object.entries(POINTS).map(([id, p]) => ({
 
 export const dotById = (id: string): Dot | null =>
   POINTS[id] ? { id, ...POINTS[id] } : null;
-
-/** The SVG viewBox the map is drawn in: the dot grid plus a margin. */
-export const VB = { x: -2, y: -2, w: 109, h: 54 };
-export const VIEWBOX = `${VB.x} ${VB.y} ${VB.w} ${VB.h}`;
-
-const DOT_R = 0.27;
-/** Every land dot as one path, so the base map is a single element. */
-export const BASE_PATH = DOTS.map(
-  (d) =>
-    `M${(d.x - DOT_R).toFixed(2)} ${d.y.toFixed(2)}a${DOT_R} ${DOT_R} 0 1 0 ${DOT_R * 2} 0a${DOT_R} ${DOT_R} 0 1 0 ${-DOT_R * 2} 0`,
-).join("");
 
 const EARTH = 6378137;
 const X_SPAN = 104.5;
@@ -57,25 +45,6 @@ export function nearestDot(x: number, y: number): Dot {
   }
   return best;
 }
-
-/** A pointer position over the map's SVG, in map units. */
-export function toMap(
-  e: { clientX: number; clientY: number },
-  svg: SVGSVGElement,
-) {
-  const r = svg.getBoundingClientRect();
-  return {
-    x: VB.x + ((e.clientX - r.left) / r.width) * VB.w,
-    y: VB.y + ((e.clientY - r.top) / r.height) * VB.h,
-  };
-}
-
-const home = project(
-  currentLocation.coordinates.lat,
-  currentLocation.coordinates.lng,
-);
-/** Where every postcard is headed. */
-export const HOME = nearestDot(home.x, home.y);
 
 /** Time zone to a city. Doubles as the list of places a dot can be "near". */
 const CITIES: Record<string, [string, number, number]> = {
