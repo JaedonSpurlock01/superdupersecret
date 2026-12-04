@@ -58,9 +58,9 @@
     "updatedAt": "2026-11-30T12:00:00.000Z",
     "pages": 256,
     "spine": {
-      "background": "#16181d",
-      "color": "#f4f2ec",
-      "font": "serif"
+      "background": "#f3e7d9",
+      "color": "#393834",
+      "font": "sans"
     }
   },
   {
@@ -74,9 +74,9 @@
     "updatedAt": "2026-11-30T12:00:00.000Z",
     "pages": 304,
     "spine": {
-      "background": "#c9552b",
-      "color": "#fbf1e0",
-      "font": "serif"
+      "background": "#fbfbfb",
+      "color": "#0a0a0a",
+      "font": "sans"
     }
   },
   {
