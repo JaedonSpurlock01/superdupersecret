@@ -10,6 +10,11 @@ export type Project = {
   videoSrc?: string;
   /** Screenshot for dark mode. Falls back to `imageSrc`. */
   imageSrcDark?: string;
+  /**
+   * Stills for the hover preview, pre-sized to 720×480 (the card at 2x) so the
+   * browser never shrinks a big screenshot on the fly, which blurs its text.
+   */
+  preview: { light: string; dark?: string };
   /** Logo beside the title, one file per theme (brand colours differ on light and dark). */
   logo?: { light: string; dark: string };
   /** One-colour mark in the card's address bar, drawn in the text colour (used as a mask). */
@@ -27,6 +32,10 @@ export const projects: Project[] = [
     websiteUrl: "https://somna.dev",
     imageSrc: "/projects/somna-light.webp",
     imageSrcDark: "/projects/somna-dark.webp",
+    preview: {
+      light: "/projects/somna-light-preview.webp",
+      dark: "/projects/somna-dark-preview.webp",
+    },
     logo: {
       light: "/projects/somna-logo-light.svg",
       dark: "/projects/somna-logo-dark.svg",
@@ -54,6 +63,7 @@ export const projects: Project[] = [
     githubUrl: "https://www.github.com/jaedonspurlock01/routify",
     imageSrc: "/projects/routify-poster.webp",
     videoSrc: "/projects/routify.mp4",
+    preview: { light: "/projects/routify-preview.webp" },
     logo: {
       light: "/projects/routify-logo-light.svg",
       dark: "/projects/routify-logo-dark.svg",

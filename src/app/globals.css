@@ -168,19 +168,6 @@
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Projects carousel: the active dot fills over the 5s interval. Its
-   animationend advances the carousel, so this duration is the interval. */
-@keyframes carousel-fill {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-.carousel-fill {
-  transform-origin: top;
-  animation: carousel-fill 5000ms linear forwards;
-}
-
 /* Theme toggle: crossfade the whole page (see ThemeProvider). */
 /* biome-ignore lint/correctness/noUnknownTypeSelector: `root` is the view-transition name */
 ::view-transition-old(root),
