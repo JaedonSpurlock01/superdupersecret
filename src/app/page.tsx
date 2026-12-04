@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 import About from "@/components/about";
 import Books from "@/components/books";
 import Footer from "@/components/footer";
@@ -19,18 +19,18 @@ type HomeProps = {
   searchParams: Promise<{ post?: string | string[] }>;
 };
 
-/** A link to a post (`/?post=<slug>`) previews as that post. */
-export async function generateMetadata({
-  searchParams,
-}: HomeProps): Promise<Metadata> {
+export default async function Home({ searchParams }: HomeProps) {
+  // Posts briefly opened in a dialog here (`/?post=<slug>`); send those links
+  // on to the post's own page.
   const { post: slug } = await searchParams;
-  if (typeof slug !== "string" || !isValidBlogSlug(slug)) return {};
-  const post = await getBlogBySlug(slug);
-  if (!post) return {};
-  return { title: post.title, description: post.summary };
-}
+  if (
+    typeof slug === "string" &&
+    isValidBlogSlug(slug) &&
+    (await getBlogBySlug(slug))
+  ) {
+    permanentRedirect(`/blogs/${slug}`);
+  }
 
-export default async function Home() {
   const [tracks, guestbook] = await Promise.all([
     getFavoriteTracks(),
     getGuestbookEntries(),
@@ -71,9 +71,8 @@ export default async function Home() {
               {section.content}
             </div>
           ))}
+          <Footer key="footer" />
         </RevealStack>
-
-        <Footer />
       </div>
 
       <SectionRail

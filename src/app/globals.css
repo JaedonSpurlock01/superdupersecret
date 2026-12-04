@@ -177,6 +177,134 @@
   animation-timing-function: ease;
 }
 
+/* Page swipe: opening a post pushes the whole page left and the post's back
+   link pulls it back right (see lib/page-swipe.ts). Both pages travel as one
+   strip, so nothing overlaps and neither needs to fade. */
+@keyframes page-out-left {
+  to {
+    translate: -100% 0;
+  }
+}
+
+@keyframes page-in-from-right {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes page-out-right {
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes page-in-from-left {
+  from {
+    translate: -100% 0;
+  }
+}
+
+/* The whole page moves as one picture: nothing on it flies on its own (the
+   music covers, for one, are always named). */
+html:active-view-transition-type(page-forward) *,
+html:active-view-transition-type(page-back) * {
+  view-transition-name: none !important;
+}
+
+/* Except the section rail's ticks: the rail stays on screen while the pages
+   pass under it, and re-forms from one page's sections to the other's (see
+   SectionRail). Ticks both pages have slide to their new place; the rest
+   grow out of, or shrink back into, the rail's right edge. */
+html:active-view-transition-type(page-forward) .rail-tick,
+html:active-view-transition-type(page-back) .rail-tick {
+  view-transition-name: var(--rail-tick) !important;
+  view-transition-class: rail-tick;
+}
+
+::view-transition-group(.rail-tick) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-drawer);
+}
+
+::view-transition-old(.rail-tick),
+::view-transition-new(.rail-tick) {
+  transform-origin: right;
+}
+
+::view-transition-new(.rail-tick):only-child {
+  animation: rail-tick-in 300ms var(--ease-out) 120ms both;
+}
+
+::view-transition-old(.rail-tick):only-child {
+  animation: rail-tick-out 150ms var(--ease-out) both;
+}
+
+@keyframes rail-tick-in {
+  from {
+    opacity: 0;
+    scale: 0.3 1;
+  }
+}
+
+@keyframes rail-tick-out {
+  to {
+    opacity: 0;
+    scale: 0.3 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.rail-tick) {
+    animation: none;
+  }
+
+  ::view-transition-new(.rail-tick):only-child {
+    animation-name: fade-in;
+  }
+
+  ::view-transition-old(.rail-tick):only-child {
+    animation-name: climb-fade-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: `root` is the view-transition name */
+  html:active-view-transition-type(page-forward)::view-transition-old(root),
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: `root` is the view-transition name */
+    html:active-view-transition-type(page-forward)::view-transition-new(root),
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: `root` is the view-transition name */
+    html:active-view-transition-type(page-back)::view-transition-old(root),
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: `root` is the view-transition name */
+    html:active-view-transition-type(page-back)::view-transition-new(root) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-drawer);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: `root` is the view-transition name */
+  html:active-view-transition-type(page-forward)::view-transition-old(root) {
+    animation-name: page-out-left;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: `root` is the view-transition name */
+  html:active-view-transition-type(page-forward)::view-transition-new(root) {
+    animation-name: page-in-from-right;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: `root` is the view-transition name */
+  html:active-view-transition-type(page-back)::view-transition-old(root) {
+    animation-name: page-out-right;
+  }
+
+  /* biome-ignore lint/correctness/noUnknownTypeSelector: `root` is the view-transition name */
+  html:active-view-transition-type(page-back)::view-transition-new(root) {
+    animation-name: page-in-from-left;
+  }
+}
+/* Reduced motion keeps the theme toggle's 250ms crossfade above: the page
+   still changes visibly, it just doesn't travel. */
+
 /* Sections fade up the first time they scroll into view (see RevealStack). */
 .reveal {
   opacity: 0;
@@ -276,6 +404,14 @@
   .hover-highlight {
     transition: opacity 150ms ease;
   }
+}
+
+/* Back on the home page after reading a post, the card is already there
+   (see lib/seen-pages.ts). */
+html[data-home-seen] .hero-card,
+html[data-home-seen] .hero-card [data-hero],
+html[data-home-seen] .hero-card [data-hero="icons"] > * {
+  animation: none;
 }
 
 /* Music: vinyl grooves spin, the light sheen on top stays still (see Music). */
@@ -422,8 +558,7 @@ html[data-book-flight="close"]::view-transition-group(.book-flight) {
    page snapshot and sit bright on top of the dimming backdrop. */
 html[data-book-flight] .music-cover,
 html[data-about-photo] .music-cover,
-html[data-climb-flight] .music-cover,
-html[data-blog-flight] .music-cover {
+html[data-climb-flight] .music-cover {
   view-transition-name: none !important;
 }
 
@@ -450,8 +585,7 @@ html[data-blog-flight] .music-cover {
 
 .book-dialog,
 .about-photo-dialog,
-.climb-dialog,
-.blog-dialog {
+.climb-dialog {
   position: fixed;
   inset: 0;
   width: 100vw;
@@ -469,8 +603,7 @@ html[data-blog-flight] .music-cover {
 
 .book-dialog::backdrop,
 .about-photo-dialog::backdrop,
-.climb-dialog::backdrop,
-.blog-dialog::backdrop {
+.climb-dialog::backdrop {
   background: transparent;
 }
 
@@ -695,58 +828,6 @@ html[data-climb-flight="close"]::view-transition-new(.climb-flight) {
   .climb-settle {
     animation-name: fade-in;
   }
-}
-
-/* ------------------------------------------------------------------------ */
-/* Blog dialog: a Writings row grows into a reading card (see
-   blog-dialog.tsx). */
-.blog-flight {
-  view-transition-class: blog-flight;
-}
-
-::view-transition-group(.blog-flight) {
-  animation-duration: 480ms;
-  animation-timing-function: var(--ease-drawer);
-}
-
-html[data-blog-flight="close"]::view-transition-group(.blog-flight) {
-  animation-duration: 360ms;
-}
-
-/* Row and card have very different shapes, so neither snapshot is scaled:
-   each stays its own size, pinned to the moving box's top-left corner, and
-   the box clips them. The card is uncovered as the box grows out of the row,
-   and the row's text fades where it stood. */
-::view-transition-group(.blog-flight) {
-  overflow: clip;
-  border-radius: calc(var(--radius) * 1.4);
-}
-
-::view-transition-old(.blog-flight),
-::view-transition-new(.blog-flight) {
-  width: auto;
-  height: auto;
-  max-width: none;
-  object-fit: none;
-  object-position: top left;
-  mix-blend-mode: normal;
-}
-
-html[data-blog-flight="open"]::view-transition-old(.blog-flight) {
-  animation: climb-fade-out 140ms var(--ease-out) both;
-}
-
-html[data-blog-flight="open"]::view-transition-new(.blog-flight) {
-  animation: fade-in 200ms ease both;
-}
-
-/* Closing: the card fades as the box shrinks, then the row is back. */
-html[data-blog-flight="close"]::view-transition-old(.blog-flight) {
-  animation: climb-fade-out 220ms var(--ease-out) both;
-}
-
-html[data-blog-flight="close"]::view-transition-new(.blog-flight) {
-  animation: fade-in 180ms ease 180ms both;
 }
 
 .book-stage {
@@ -1209,6 +1290,7 @@ html[data-blog-flight="close"]::view-transition-new(.blog-flight) {
 }
 
 @layer components {
+  .blog-prose h1,
   .blog-prose h2,
   .blog-prose h3,
   .blog-prose h4 {

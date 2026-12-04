@@ -9,11 +9,10 @@ import { rehypePrettyCodeOptions } from "./src/lib/mdx/rehype-pretty-code-option
 
 const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
-  // Posts open in a dialog on the home page now; old links land there.
   async redirects() {
     return [
+      // The post list lives in the home page's Writings section.
       { source: "/blogs", destination: "/#writings", permanent: true },
-      { source: "/blogs/:slug", destination: "/?post=:slug", permanent: true },
       // Books live on the home page shelf now.
       { source: "/books", destination: "/#books", permanent: true },
       // Spurlock Labs has its own site now.

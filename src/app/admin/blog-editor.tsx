@@ -162,7 +162,7 @@ export function BlogEditor({ initial }: { initial: AdminBlogListItem[] }) {
               >
                 <p className="truncate text-sm font-medium">{post.title}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  /?post={post.slug} ·{" "}
+                  /blogs/{post.slug} ·{" "}
                   {new Date(post.publishedAt).toLocaleDateString("en-US", {
                     month: "short",
                     day: "numeric",
@@ -211,7 +211,7 @@ export function BlogEditor({ initial }: { initial: AdminBlogListItem[] }) {
         </Button>
         {!isNew && (
           <a
-            href={`/?post=${encodeURIComponent(editing)}`}
+            href={`/blogs/${encodeURIComponent(editing)}`}
             target="_blank"
             rel="noreferrer"
             className="text-xs text-muted-foreground hover:underline"
@@ -238,7 +238,7 @@ export function BlogEditor({ initial }: { initial: AdminBlogListItem[] }) {
           value={draft.slug}
           hint={
             isNew
-              ? "URL: /?post=<slug>"
+              ? "URL: /blogs/<slug>"
               : "Changing this renames the file (old URL and its comments/views won't follow)."
           }
           onChange={(slug) => set({ slug: slugify(slug) })}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
 import { DatabaseFeaturesProvider } from "@/components/database-features-provider";
+import { PageSwipeArrival } from "@/components/page-swipe-arrival";
+import { SeenPagesTracker } from "@/components/seen-pages-tracker";
 import { SessionProvider } from "@/components/session-provider";
 import { SpaceMode } from "@/components/space-mode";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -69,6 +71,8 @@ export default async function RootLayout({
         <ThemeProvider>
           <SessionProvider>
             <DatabaseFeaturesProvider databaseAvailable={databaseAvailable}>
+              <PageSwipeArrival />
+              <SeenPagesTracker />
               <TooltipProvider>{children}</TooltipProvider>
               <SpaceMode />
             </DatabaseFeaturesProvider>

@@ -1,6 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
+import { hasSeenPage } from "@/lib/seen-pages";
 import { cn } from "@/lib/utils";
 
 type RevealStackProps = {
@@ -15,13 +17,20 @@ type RevealStackProps = {
  * on load stagger in order; ones revealed later by scrolling don't wait.
  * Revealing a child also reveals every child before it, so jumping down the
  * page (End key, anchor link) never leaves hidden sections behind.
+ *
+ * Coming back to a page already shown in this visit, everything is simply
+ * there: the cascade is the page's first entrance, not something to sit
+ * through again (see lib/seen-pages.ts).
  */
 export function RevealStack({
   children,
   className,
   delayStep = 80,
 }: RevealStackProps) {
-  const [revealedUpTo, setRevealedUpTo] = useState(-1);
+  const pathname = usePathname();
+  const [revealedUpTo, setRevealedUpTo] = useState(() =>
+    hasSeenPage(pathname) ? Number.POSITIVE_INFINITY : -1,
+  );
 
   return (
     <div className={cn(className)}>
