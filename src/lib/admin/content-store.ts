@@ -7,7 +7,8 @@ import path from "node:path";
  *   live after the next deploy.
  * - `none`: no GitHub config. The site runs on Cloudflare Workers (also in
  *   local dev), which have no persistent filesystem, so editing is disabled
- *   rather than silently lost.
+ *   rather than silently lost. The admin still opens, showing the content
+ *   bundled at build time.
  */
 export type StoreMode = "github" | "none";
 
@@ -187,19 +188,46 @@ async function githubCommit(
 }
 
 // ---------------------------------------------------------------------------
+// Bundled backend (read-only)
+// ---------------------------------------------------------------------------
+
+/**
+ * The editable files as they were at build time, keyed by repo path. Without
+ * GitHub there is nowhere to read the repo from at request time, so the admin
+ * shows what is deployed, read-only.
+ */
+const BUNDLED_FILES = new Map(
+  Object.entries(
+    import.meta.glob<string>(
+      ["/src/lib/data/{books,about,work}.json", "/content/blog/*.mdx"],
+      { query: "?raw", import: "default", eager: true },
+    ),
+  ).map(([file, raw]) => [file.slice(1), raw]),
+);
+
+function bundledList(dir: string): string[] {
+  const prefix = `${dir.replace(/\/+$/, "")}/`;
+  return [...BUNDLED_FILES.keys()]
+    .filter(
+      (p) => p.startsWith(prefix) && !p.slice(prefix.length).includes("/"),
+    )
+    .map((p) => p.slice(prefix.length));
+}
+
+// ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
 
 export async function readRepoFile(repoPath: string): Promise<string | null> {
   const safe = assertSafePath(repoPath);
   const cfg = githubConfig();
-  return cfg ? githubRead(cfg, safe) : null;
+  return cfg ? githubRead(cfg, safe) : (BUNDLED_FILES.get(safe) ?? null);
 }
 
 export async function listRepoDir(dir: string): Promise<string[]> {
   const safe = assertSafePath(dir);
   const cfg = githubConfig();
-  return cfg ? githubList(cfg, safe) : [];
+  return cfg ? githubList(cfg, safe) : bundledList(safe);
 }
 
 export type CommitResult = { mode: StoreMode; commitSha?: string };

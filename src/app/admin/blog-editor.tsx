@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import type { AdminBlogListItem, AdminBlogPost } from "@/lib/admin/blog-admin";
+import { formatPostDate } from "@/lib/blog-dates";
 import { cn } from "@/lib/utils";
 import {
   adminFetch,
@@ -163,11 +164,7 @@ export function BlogEditor({ initial }: { initial: AdminBlogListItem[] }) {
                 <p className="truncate text-sm font-medium">{post.title}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   /blogs/{post.slug} ·{" "}
-                  {new Date(post.publishedAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  })}
+                  {formatPostDate(post.publishedAt, "short")}
                 </p>
               </button>
               <Button
