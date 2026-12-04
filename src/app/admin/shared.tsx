@@ -37,6 +37,41 @@ export async function adminFetch<T>(
 }
 
 // ---------------------------------------------------------------------------
+// Colours
+//
+// The site's body is white / neutral-900, but the shadcn `background` token is
+// darker than neutral-900 in dark mode, so anything painted with it reads as a
+// black hole. The admin uses these instead: surfaces and inputs sit a step
+// *above* the page, never below it.
+// ---------------------------------------------------------------------------
+
+export const ui = {
+  /** Panels, cards, list containers. */
+  surface:
+    "border border-neutral-200 bg-neutral-50/70 dark:border-white/[0.07] dark:bg-white/[0.025]",
+  /** A row or card under the pointer / selected. */
+  hover: "hover:bg-neutral-100 dark:hover:bg-white/[0.04]",
+  selected: "bg-neutral-100 dark:bg-white/[0.06]",
+  divider: "border-neutral-200 dark:border-white/[0.07]",
+  muted: "text-neutral-500 dark:text-neutral-400",
+  faint: "text-neutral-400 dark:text-neutral-500",
+} as const;
+
+export const inputClass = cn(
+  "w-full rounded-lg border px-3 py-2 text-sm transition-colors outline-none",
+  "border-neutral-200 bg-white placeholder:text-neutral-400",
+  "hover:border-neutral-300 focus-visible:border-neutral-400 focus-visible:ring-3 focus-visible:ring-neutral-900/5",
+  "dark:border-white/10 dark:bg-white/[0.04] dark:placeholder:text-neutral-500",
+  "dark:hover:border-white/20 dark:focus-visible:border-white/30 dark:focus-visible:ring-white/10",
+);
+
+export const STATUS_DOT: Record<string, string> = {
+  reading: "bg-amber-400",
+  finished: "bg-emerald-500",
+  want_to_read: "bg-sky-400",
+};
+
+// ---------------------------------------------------------------------------
 // Status toasts + local previews for freshly uploaded images
 // ---------------------------------------------------------------------------
 
@@ -84,20 +119,23 @@ export function AdminProvider({
 
   return (
     <AdminContext.Provider value={{ mode, notify, previews, addPreview }}>
-      {children}
+      {/* color-scheme makes native selects, date pickers and colour wells
+          follow the theme instead of rendering black-on-dark. */}
+      <div className="[color-scheme:light] dark:[color-scheme:dark]">
+        {children}
+      </div>
       {notice && (
-        <output
-          className={cn(
-            "fixed bottom-4 left-1/2 z-50 flex max-w-[90vw] -translate-x-1/2 items-start gap-3 rounded-md border px-4 py-2 text-xs shadow-lg",
-            notice.kind === "success"
-              ? "border-green-500/40 bg-green-50 text-green-900 dark:bg-green-950 dark:text-green-100"
-              : "border-red-500/40 bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-100",
-          )}
-        >
+        <output className="fixed top-4 left-1/2 z-[60] flex max-w-[90vw] -translate-x-1/2 items-start gap-2.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-xs shadow-lg dark:border-white/10 dark:bg-neutral-800">
+          <span
+            className={cn(
+              "mt-1 size-1.5 shrink-0 rounded-full",
+              notice.kind === "success" ? "bg-emerald-500" : "bg-red-500",
+            )}
+          />
           <span className="whitespace-pre-wrap">{notice.message}</span>
           <button
             type="button"
-            className="opacity-60 hover:opacity-100"
+            className={cn("-my-0.5 ml-1 px-1", ui.faint, "hover:text-current")}
             onClick={() => setNotice(null)}
             aria-label="Dismiss"
           >
@@ -119,29 +157,28 @@ export function savedMessage(mode: StoreMode, what: string): string {
 // Form primitives
 // ---------------------------------------------------------------------------
 
-export const inputClass =
-  "w-full rounded-md border border-border bg-background px-2.5 py-1.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30";
-
 export function Field({
   label,
   hint,
+  className,
   children,
 }: {
   label: string;
-  hint?: string;
+  hint?: ReactNode;
+  className?: string;
   children: (id: string) => ReactNode;
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1">
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <label
         htmlFor={id}
-        className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground"
+        className="text-xs font-medium text-neutral-600 dark:text-neutral-400"
       >
         {label}
       </label>
       {children(id)}
-      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+      {hint && <p className={cn("text-xs", ui.faint)}>{hint}</p>}
     </div>
   );
 }
@@ -155,6 +192,8 @@ export function TextField({
   placeholder,
   hint,
   type = "text",
+  className,
+  inputClassName,
 }: {
   label: string;
   value: string;
@@ -162,16 +201,22 @@ export function TextField({
   multiline?: boolean;
   rows?: number;
   placeholder?: string;
-  hint?: string;
+  hint?: ReactNode;
   type?: string;
+  className?: string;
+  inputClassName?: string;
 }) {
   return (
-    <Field label={label} hint={hint}>
+    <Field label={label} hint={hint} className={className}>
       {(id) =>
         multiline ? (
           <textarea
             id={id}
-            className={cn(inputClass, "resize-y leading-relaxed")}
+            className={cn(
+              inputClass,
+              "resize-y leading-relaxed",
+              inputClassName,
+            )}
             rows={rows}
             value={value}
             placeholder={placeholder}
@@ -181,13 +226,183 @@ export function TextField({
           <input
             id={id}
             type={type}
-            className={inputClass}
+            className={cn(inputClass, inputClassName)}
             value={value}
             placeholder={placeholder}
             onChange={(e) => onChange(e.target.value)}
           />
         )
       }
+    </Field>
+  );
+}
+
+/** A row of mutually exclusive buttons; replaces two- and three-way selects. */
+export function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+  className,
+}: {
+  label: string;
+  value: T;
+  options: { value: T; label: ReactNode }[];
+  onChange: (value: T) => void;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+        {label}
+      </span>
+      <div
+        role="radiogroup"
+        aria-label={label}
+        className="flex rounded-lg border border-neutral-200 bg-neutral-100/80 p-0.5 dark:border-white/10 dark:bg-white/[0.03]"
+      >
+        {options.map((o) => (
+          // biome-ignore lint/a11y/useSemanticElements: a styled segmented control; native radios can't hold rich labels this way
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              "flex flex-1 items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs whitespace-nowrap transition-colors",
+              value === o.value
+                ? "bg-white font-medium shadow-xs dark:bg-white/[0.12]"
+                : cn(ui.muted, "hover:text-neutral-900 dark:hover:text-white"),
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const HEX_RE = /^#[0-9a-f]{6}$/i;
+
+/** Colour well + hex text. Empty means "automatic". */
+export function ColorField({
+  label,
+  value,
+  onChange,
+  auto,
+  autoLabel = "Auto",
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  /** The colour used when the value is empty, shown in the well. */
+  auto: string;
+  autoLabel?: string;
+}) {
+  const shown = HEX_RE.test(value)
+    ? value
+    : HEX_RE.test(auto)
+      ? auto
+      : "#000000";
+  return (
+    <Field label={label}>
+      {(id) => (
+        <div className="flex items-center gap-2">
+          <input
+            type="color"
+            aria-label={`${label} picker`}
+            value={shown}
+            onChange={(e) => onChange(e.target.value)}
+            className="size-9 shrink-0 cursor-pointer rounded-lg border border-neutral-200 bg-transparent p-0.5 dark:border-white/10 [&::-webkit-color-swatch]:rounded-md [&::-webkit-color-swatch]:border-none [&::-webkit-color-swatch-wrapper]:p-0"
+          />
+          <input
+            id={id}
+            className={cn(inputClass, "font-mono text-xs")}
+            value={value}
+            placeholder={`${autoLabel} (${auto})`}
+            onChange={(e) => onChange(e.target.value.trim())}
+          />
+          {value && (
+            <button
+              type="button"
+              className={cn("shrink-0 text-xs", ui.muted, "hover:underline")}
+              onClick={() => onChange("")}
+            >
+              Reset
+            </button>
+          )}
+        </div>
+      )}
+    </Field>
+  );
+}
+
+/** Comma / Enter separated chips. */
+export function TagInput({
+  label,
+  value,
+  onChange,
+  placeholder = "Add and press Enter",
+}: {
+  label: string;
+  value: string[];
+  onChange: (value: string[]) => void;
+  placeholder?: string;
+}) {
+  const [text, setText] = useState("");
+  const commit = () => {
+    const parts = text
+      .split(",")
+      .map((t) => t.trim())
+      .filter((t) => t && !value.includes(t));
+    if (parts.length) onChange([...value, ...parts]);
+    setText("");
+  };
+  return (
+    <Field label={label}>
+      {(id) => (
+        <div
+          className={cn(
+            inputClass,
+            "flex flex-wrap items-center gap-1.5 py-1.5 focus-within:border-neutral-400 dark:focus-within:border-white/30",
+          )}
+        >
+          {value.map((tag) => (
+            <span
+              key={tag}
+              className="inline-flex items-center gap-1 rounded-md bg-neutral-100 py-0.5 pr-1 pl-2 text-xs dark:bg-white/10"
+            >
+              {tag}
+              <button
+                type="button"
+                aria-label={`Remove ${tag}`}
+                className={cn("px-0.5", ui.faint, "hover:text-current")}
+                onClick={() => onChange(value.filter((t) => t !== tag))}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+          <input
+            id={id}
+            className="min-w-24 flex-1 bg-transparent py-0.5 text-sm outline-none placeholder:text-neutral-400 dark:placeholder:text-neutral-500"
+            value={text}
+            placeholder={value.length ? "" : placeholder}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === ",") {
+                e.preventDefault();
+                commit();
+              } else if (e.key === "Backspace" && !text && value.length) {
+                onChange(value.slice(0, -1));
+              }
+            }}
+          />
+        </div>
+      )}
     </Field>
   );
 }
@@ -208,13 +423,12 @@ export function PreviewImage({
   if (!src || failed) {
     return (
       <div
+        title={src ? "Pending deploy" : "No image"}
         className={cn(
-          "flex items-center justify-center bg-muted text-[10px] text-muted-foreground",
+          "border border-dashed border-neutral-300 bg-neutral-100 dark:border-white/15 dark:bg-white/[0.03]",
           className,
         )}
-      >
-        {src ? "Pending deploy" : "No image"}
-      </div>
+      />
     );
   }
   return (
@@ -228,24 +442,11 @@ export function PreviewImage({
   );
 }
 
-export function ImageInput({
-  label,
-  value,
-  onChange,
-  folder,
-  previewClassName = "h-16 w-16 rounded-sm",
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  folder: "about" | "books" | "work" | "blog";
-  previewClassName?: string;
-}) {
-  const { notify, addPreview, mode } = useAdmin();
+export function useImageUpload(folder: "books" | "work" | "blog") {
+  const { notify, addPreview } = useAdmin();
   const [uploading, setUploading] = useState(false);
-  const fileId = useId();
 
-  const upload = async (file: File) => {
+  const upload = async (file: File): Promise<string | null> => {
     setUploading(true);
     try {
       const form = new FormData();
@@ -256,62 +457,98 @@ export function ImageInput({
         body: form,
       });
       addPreview(url, URL.createObjectURL(file));
-      onChange(url);
-      notify(
-        "success",
-        mode === "github"
-          ? "Image uploaded. Remember to save this section so it's used."
-          : "Image uploaded. Remember to save this section.",
-      );
+      return url;
     } catch (err) {
       notify("error", err instanceof Error ? err.message : "Upload failed");
+      return null;
     } finally {
       setUploading(false);
     }
   };
 
+  return { upload, uploading };
+}
+
+export function UploadButton({
+  folder,
+  onUploaded,
+  children = "Upload",
+  className,
+}: {
+  folder: "books" | "work" | "blog";
+  onUploaded: (url: string) => void;
+  children?: ReactNode;
+  className?: string;
+}) {
+  const { upload, uploading } = useImageUpload(folder);
+  const fileId = useId();
   return (
-    <Field label={label} hint="Paste a URL or upload an image (max 4MB).">
+    <>
+      <input
+        id={fileId}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+        className="sr-only"
+        disabled={uploading}
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          const url = await upload(file);
+          if (url) onUploaded(url);
+        }}
+      />
+      <label
+        htmlFor={fileId}
+        className={cn(
+          "inline-flex h-9 shrink-0 cursor-pointer items-center rounded-lg border border-neutral-200 px-3 text-xs font-medium transition-colors hover:bg-neutral-100 dark:border-white/10 dark:hover:bg-white/[0.06]",
+          uploading && "pointer-events-none opacity-50",
+          className,
+        )}
+      >
+        {uploading ? "Uploading…" : children}
+      </label>
+    </>
+  );
+}
+
+export function ImageInput({
+  label,
+  value,
+  onChange,
+  folder,
+  hint,
+  showPreview = true,
+  previewClassName = "size-9 rounded-md",
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  folder: "books" | "work" | "blog";
+  hint?: ReactNode;
+  showPreview?: boolean;
+  previewClassName?: string;
+}) {
+  return (
+    <Field label={label} hint={hint}>
       {(id) => (
-        <div className="flex items-start gap-3">
-          <PreviewImage
-            key={value}
-            src={value}
-            alt={label}
-            className={cn("shrink-0 ring-1 ring-border/60", previewClassName)}
-          />
-          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <input
-              id={id}
-              className={inputClass}
-              value={value}
-              placeholder="/uploads/… or https://…"
-              onChange={(e) => onChange(e.target.value)}
+        <div className="flex items-center gap-2">
+          {showPreview && (
+            <PreviewImage
+              key={value}
+              src={value}
+              alt=""
+              className={cn("shrink-0", previewClassName)}
             />
-            <div>
-              <input
-                id={fileId}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
-                className="sr-only"
-                disabled={uploading}
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (file) void upload(file);
-                }}
-              />
-              <label
-                htmlFor={fileId}
-                className={cn(
-                  "inline-flex h-6 cursor-pointer items-center rounded-md border border-border px-2 text-xs hover:bg-muted",
-                  uploading && "pointer-events-none opacity-50",
-                )}
-              >
-                {uploading ? "Uploading…" : "Upload image"}
-              </label>
-            </div>
-          </div>
+          )}
+          <input
+            id={id}
+            className={cn(inputClass, "min-w-0")}
+            value={value}
+            placeholder="Paste a URL, or upload"
+            onChange={(e) => onChange(e.target.value)}
+          />
+          <UploadButton folder={folder} onUploaded={onChange} />
         </div>
       )}
     </Field>
@@ -324,26 +561,34 @@ export function SaveBar({
   onSave,
   onReset,
   disabled,
+  problem,
 }: {
   dirty: boolean;
   saving: boolean;
   onSave: () => void;
   onReset?: () => void;
   disabled?: boolean;
+  problem?: string | null;
 }) {
+  const { mode } = useAdmin();
   return (
-    <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-2 border-t border-border bg-background/95 px-1 py-3 backdrop-blur">
-      {dirty && (
-        <span className="mr-auto text-xs text-muted-foreground">
-          Unsaved changes
-        </span>
+    <div
+      className={cn(
+        "flex items-center justify-end gap-2 border-t px-4 py-3",
+        ui.divider,
       )}
-      {onReset && (
+    >
+      <span
+        className={cn("mr-auto text-xs", problem ? "text-red-500" : ui.muted)}
+      >
+        {problem ?? (dirty ? "Unsaved changes" : "All changes saved")}
+      </span>
+      {onReset && dirty && (
         <Button
           type="button"
           variant="ghost"
           size="lg"
-          disabled={!dirty || saving}
+          disabled={saving}
           onClick={onReset}
         >
           Discard
@@ -352,8 +597,11 @@ export function SaveBar({
       <Button
         type="button"
         size="lg"
-        disabled={!dirty || saving || disabled}
+        disabled={!dirty || saving || disabled || mode === "none"}
         onClick={onSave}
+        title={
+          mode === "none" ? "Saving is off: GitHub isn't set up" : undefined
+        }
       >
         {saving ? "Saving…" : "Save"}
       </Button>

@@ -11,19 +11,12 @@ export type WorkItem = {
   skills: string[];
 };
 
-export type AboutContent = {
-  /** Short blurb (currently unused on the site). */
-  summary: string;
-  /** Paragraphs shown in the ABOUT section on the home page. */
-  paragraphs: string[];
-  /** Image paths/URLs for the ABOUT section on the home page. */
-  photos: string[];
-};
-
-/** Editable JSON documents and where they live in the repo. */
+/**
+ * Editable JSON documents and where they live in the repo. The About section
+ * isn't here on purpose: it has hand-built parts that only make sense in code.
+ */
 export const CONTENT_DOCS = {
   books: "src/lib/data/books.json",
-  about: "src/lib/data/about.json",
   work: "src/lib/data/work.json",
 } as const;
 
@@ -31,7 +24,6 @@ export type ContentDocName = keyof typeof CONTENT_DOCS;
 
 export type ContentDocMap = {
   books: Book[];
-  about: AboutContent;
   work: WorkItem[];
 };
 
@@ -118,15 +110,6 @@ function validateBooks(value: unknown): Book[] {
   });
 }
 
-function validateAbout(value: unknown): AboutContent {
-  const a = (value ?? {}) as Record<string, unknown>;
-  return {
-    summary: str(a.summary, "summary"),
-    paragraphs: strArray(a.paragraphs, "paragraphs"),
-    photos: strArray(a.photos, "photos"),
-  };
-}
-
 function validateWork(value: unknown): WorkItem[] {
   if (!Array.isArray(value)) throw new ValidationError("work must be an array");
   return value.map((raw, i) => {
@@ -148,7 +131,6 @@ export const CONTENT_VALIDATORS: {
   [K in ContentDocName]: (value: unknown) => ContentDocMap[K];
 } = {
   books: validateBooks,
-  about: validateAbout,
   work: validateWork,
 };
 

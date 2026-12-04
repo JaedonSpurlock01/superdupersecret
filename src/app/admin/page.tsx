@@ -22,17 +22,13 @@ export default async function AdminPage() {
     return <LoginForm />;
   }
 
-  const [books, about, work, blogs] = await Promise.all([
+  const [books, work, blogs] = await Promise.all([
     readContentDoc("books"),
-    readContentDoc("about"),
     readContentDoc("work"),
     listAdminBlogs(),
   ]);
 
   return (
-    <AdminDashboard
-      mode={getStoreMode()}
-      initial={{ books, about, work, blogs }}
-    />
+    <AdminDashboard mode={getStoreMode()} initial={{ books, work, blogs }} />
   );
 }

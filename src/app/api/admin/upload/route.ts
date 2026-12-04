@@ -14,7 +14,7 @@ const EXTENSIONS: Record<string, string> = {
   "image/gif": "gif",
   "image/avif": "avif",
 };
-const FOLDERS = new Set(["about", "books", "work", "blog"]);
+const FOLDERS = new Set(["books", "work", "blog"]);
 
 function safeBaseName(name: string): string {
   return (
@@ -35,8 +35,8 @@ function safeBaseName(name: string): string {
 export const POST = adminRoute(async (req) => {
   const form = await req.formData();
   const file = form.get("file");
-  const folderRaw = String(form.get("folder") ?? "about");
-  const folder = FOLDERS.has(folderRaw) ? folderRaw : "about";
+  const folderRaw = String(form.get("folder") ?? "blog");
+  const folder = FOLDERS.has(folderRaw) ? folderRaw : "blog";
 
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
