@@ -89,7 +89,7 @@ export default function Info() {
           </button>
         </h1>
         <p className="text-sm text-muted-foreground">
-          {info.role} · {info.location}
+          {info.role}, {info.location}
         </p>
         <LocalStatus className="text-xs text-muted-foreground/80" />
         <div className="flex items-center gap-3 pt-1">
