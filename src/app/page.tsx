@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import About from "@/components/about";
 import Books from "@/components/books";
+import Footer from "@/components/footer";
 import Guestbook from "@/components/guestbook";
 import Info from "@/components/info";
 import Music from "@/components/music";
@@ -71,6 +72,8 @@ export default async function Home() {
             </div>
           ))}
         </RevealStack>
+
+        <Footer />
       </div>
 
       <SectionRail
