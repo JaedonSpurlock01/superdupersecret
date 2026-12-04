@@ -7,6 +7,7 @@ import Music from "@/components/music";
 import Projects from "@/components/projects";
 import { RevealStack } from "@/components/reveal-stack";
 import { SectionRail } from "@/components/section-rail";
+import Work from "@/components/work";
 import Writings from "@/components/writings";
 import { getBlogBySlug } from "@/lib/blog";
 import { isValidBlogSlug } from "@/lib/comments/slug";
@@ -36,6 +37,7 @@ export default async function Home() {
 
   const sections = [
     { id: "about", label: "About", content: <About /> },
+    { id: "work", label: "Work", content: <Work /> },
     { id: "projects", label: "Projects", content: <Projects /> },
     { id: "writings", label: "Writings", content: <Writings /> },
     { id: "books", label: "Books", content: <Books /> },
