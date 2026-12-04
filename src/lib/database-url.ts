@@ -1,14 +1,23 @@
+import { env } from "cloudflare:workers";
+
 /**
- * Returns true when DATABASE_URL is set and is not a known Prisma placeholder.
+ * The Postgres connection string for this request, or null when no database
+ * is configured. On Cloudflare it comes from the Hyperdrive binding, which
+ * points at the Neon database in production and at DATABASE_URL in local dev.
  */
-export function isDatabaseUrlConfigured(): boolean {
-  const connectionString = process.env.DATABASE_URL?.trim();
-  if (!connectionString) return false;
+export function getDatabaseUrl(): string | null {
+  const connectionString = env.HYPERDRIVE?.connectionString.trim();
+  if (!connectionString) return null;
   if (
     /\/\/johndoe:/i.test(connectionString) ||
     /:randompassword@/i.test(connectionString)
   ) {
-    return false;
+    return null;
   }
-  return true;
+  return connectionString;
+}
+
+/** True when a usable database connection string is available. */
+export function isDatabaseUrlConfigured(): boolean {
+  return getDatabaseUrl() !== null;
 }

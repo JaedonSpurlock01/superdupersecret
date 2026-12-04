@@ -6,6 +6,8 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  // The site runs on Cloudflare Workers (vinext), also in local dev.
+  runtime  = "cloudflare"
 }
 
 datasource db {

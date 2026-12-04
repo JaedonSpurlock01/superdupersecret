@@ -43,6 +43,9 @@ const formatDate = (iso: string, month: "short" | "long") =>
     month,
     day: "numeric",
     year: "numeric",
+    // Dates are stored as UTC midnight; formatting them in the viewer's zone
+    // shows the day before in the Americas and breaks hydration.
+    timeZone: "UTC",
   });
 
 /** Keeps `?post=` in step with the open post, without a navigation. */

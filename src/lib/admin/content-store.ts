@@ -1,17 +1,15 @@
-import fs from "node:fs/promises";
 import path from "node:path";
 
 /**
  * Where admin edits are persisted.
  *
- * - `github`: every save is a commit to the repo via the GitHub API. The host
- *   (e.g. Vercel) redeploys on push, so edits go live after the rebuild.
- * - `local`: reads/writes files in the working tree. Used in `next dev` when no
- *   GitHub token is configured; commit + push the changes yourself.
- * - `none`: production without GitHub config. The serverless filesystem is
- *   read-only/ephemeral, so editing is disabled rather than silently lost.
+ * - `github`: every save is a commit to the repo via the GitHub API. Edits go
+ *   live after the next deploy.
+ * - `none`: no GitHub config. The site runs on Cloudflare Workers (also in
+ *   local dev), which have no persistent filesystem, so editing is disabled
+ *   rather than silently lost.
  */
-export type StoreMode = "github" | "local" | "none";
+export type StoreMode = "github" | "none";
 
 export type FileChange =
   | { path: string; content: string; encoding?: "utf8" }
@@ -40,9 +38,7 @@ function githubConfig(): GithubConfig | null {
 }
 
 export function getStoreMode(): StoreMode {
-  if (githubConfig()) return "github";
-  if (process.env.NODE_ENV !== "production") return "local";
-  return "none";
+  return githubConfig() ? "github" : "none";
 }
 
 export class StoreError extends Error {
@@ -191,61 +187,19 @@ async function githubCommit(
 }
 
 // ---------------------------------------------------------------------------
-// Local filesystem backend (dev)
-// ---------------------------------------------------------------------------
-
-function localPath(repoPath: string): string {
-  return path.join(process.cwd(), repoPath);
-}
-
-async function localRead(repoPath: string): Promise<string | null> {
-  try {
-    return await fs.readFile(localPath(repoPath), "utf8");
-  } catch {
-    return null;
-  }
-}
-
-async function localList(dir: string): Promise<string[]> {
-  try {
-    const entries = await fs.readdir(localPath(dir), { withFileTypes: true });
-    return entries.filter((e) => e.isFile()).map((e) => e.name);
-  } catch {
-    return [];
-  }
-}
-
-async function localCommit(changes: FileChange[]): Promise<void> {
-  for (const change of changes) {
-    const target = localPath(change.path);
-    if ("delete" in change) {
-      await fs.rm(target, { force: true });
-      continue;
-    }
-    await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.writeFile(
-      target,
-      change.encoding === "base64"
-        ? Buffer.from(change.content, "base64")
-        : change.content,
-    );
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
 
 export async function readRepoFile(repoPath: string): Promise<string | null> {
   const safe = assertSafePath(repoPath);
   const cfg = githubConfig();
-  return cfg ? githubRead(cfg, safe) : localRead(safe);
+  return cfg ? githubRead(cfg, safe) : null;
 }
 
 export async function listRepoDir(dir: string): Promise<string[]> {
   const safe = assertSafePath(dir);
   const cfg = githubConfig();
-  return cfg ? githubList(cfg, safe) : localList(safe);
+  return cfg ? githubList(cfg, safe) : [];
 }
 
 export type CommitResult = { mode: StoreMode; commitSha?: string };
@@ -266,10 +220,7 @@ export async function commitRepoFiles(
     path: assertSafePath(c.path),
   }));
   const cfg = githubConfig();
-  if (cfg) {
-    const commitSha = await githubCommit(cfg, safeChanges, message);
-    return { mode, commitSha };
-  }
-  await localCommit(safeChanges);
-  return { mode };
+  if (!cfg) throw new StoreError("Editing is disabled.", 503);
+  const commitSha = await githubCommit(cfg, safeChanges, message);
+  return { mode, commitSha };
 }

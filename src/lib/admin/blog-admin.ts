@@ -1,6 +1,6 @@
 import matter from "gray-matter";
 import { ValidationError } from "@/lib/content-types";
-import { compileBlogMdx } from "@/lib/mdx/compile-blog-mdx";
+import { checkBlogMdx } from "@/lib/mdx/compile-blog-mdx";
 import {
   commitRepoFiles,
   type FileChange,
@@ -128,7 +128,7 @@ export async function saveAdminBlog(
 
   // Fail fast on MDX that would break the page (and the production build).
   try {
-    await compileBlogMdx(post.content);
+    await checkBlogMdx(post.content);
   } catch (err) {
     throw new ValidationError(
       `MDX failed to compile: ${err instanceof Error ? err.message : String(err)}`,

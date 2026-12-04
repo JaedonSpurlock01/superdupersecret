@@ -1,5 +1,3 @@
-import fs from "node:fs/promises";
-import path from "node:path";
 import matter from "gray-matter";
 import readingTime from "reading-time";
 
@@ -21,14 +19,23 @@ export type BlogPost = BlogMetadata & {
 
 export type BlogListItem = Omit<BlogPost, "content">;
 
-const BLOG_DIR = path.join(process.cwd(), "content", "blog");
+/**
+ * Post sources, bundled at build time. Workers have no filesystem, so posts
+ * can't be read from content/blog at request time.
+ */
+const BLOG_SOURCES = import.meta.glob<string>("/content/blog/*.mdx", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 
-async function readAllMdxFiles() {
-  const entries = await fs.readdir(BLOG_DIR, { withFileTypes: true });
-  return entries
-    .filter((e) => e.isFile() && e.name.toLowerCase().endsWith(".mdx"))
-    .map((e) => path.join(BLOG_DIR, e.name));
-}
+/** slug -> raw MDX source */
+const BLOG_FILES = new Map(
+  Object.entries(BLOG_SOURCES).map(([file, raw]) => [
+    file.slice(file.lastIndexOf("/") + 1, -".mdx".length),
+    raw,
+  ]),
+);
 
 function toIsoDate(input: string | undefined): string {
   if (!input) return new Date(0).toISOString();
@@ -37,7 +44,7 @@ function toIsoDate(input: string | undefined): string {
   return date.toISOString();
 }
 
-function parseBlogFile(raw: string, fallbackSlug: string, lastModified: Date) {
+function parseBlogFile(raw: string, fallbackSlug: string) {
   const parsed = matter(raw);
   const data = parsed.data as Partial<BlogMetadata> & { subtitle?: string };
   const title = data.title?.trim();
@@ -69,20 +76,12 @@ function parseBlogFile(raw: string, fallbackSlug: string, lastModified: Date) {
     content,
     wordCount,
     readingMinutes,
-    lastModified: lastModified.toISOString(),
+    lastModified: updatedAt ?? publishedAt,
   };
 }
 
 export async function getAllBlogs(): Promise<BlogListItem[]> {
-  const files = await readAllMdxFiles();
-  const posts = await Promise.all(
-    files.map(async (filePath) => {
-      const raw = await fs.readFile(filePath, "utf8");
-      const stat = await fs.stat(filePath);
-      const slug = path.basename(filePath, ".mdx");
-      return parseBlogFile(raw, slug, stat.mtime);
-    }),
-  );
+  const posts = [...BLOG_FILES].map(([slug, raw]) => parseBlogFile(raw, slug));
 
   return posts
     .sort(
@@ -93,13 +92,10 @@ export async function getAllBlogs(): Promise<BlogListItem[]> {
 }
 
 export async function getBlogBySlug(slug: string): Promise<BlogPost | null> {
-  const filePath = path.join(BLOG_DIR, `${slug}.mdx`);
+  const raw = BLOG_FILES.get(slug);
+  if (raw === undefined) return null;
   try {
-    const [raw, stat] = await Promise.all([
-      fs.readFile(filePath, "utf8"),
-      fs.stat(filePath),
-    ]);
-    return parseBlogFile(raw, slug, stat.mtime);
+    return parseBlogFile(raw, slug);
   } catch {
     return null;
   }

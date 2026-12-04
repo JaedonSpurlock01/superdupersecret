@@ -1,5 +1,11 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import rehypePrettyCode from "rehype-pretty-code";
+import rehypeSlug from "rehype-slug";
+import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
+import { rehypePrettyCodeOptions } from "./src/lib/mdx/rehype-pretty-code-options";
 
 const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
@@ -28,6 +34,17 @@ const nextConfig: NextConfig = {
   },
 };
 
-const withMDX = createMDX();
+// Blog posts are compiled here, at build time: Workers can't run the MDX
+// compiler or Shiki's WebAssembly at request time.
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: [remarkFrontmatter, remarkGfm],
+    rehypePlugins: [
+      rehypeSlug,
+      [rehypeAutolinkHeadings, { behavior: "append" }],
+      [rehypePrettyCode, rehypePrettyCodeOptions],
+    ],
+  },
+});
 
 export default withMDX(nextConfig);

@@ -1,8 +1,8 @@
-import { getAllBlogs, getBlogBySlug } from "@/lib/blog";
+import { getAllBlogs } from "@/lib/blog";
 import { getBlogPostStats } from "@/lib/blog-stats";
 import { info } from "@/lib/data/personal";
 import { isDatabaseAvailable } from "@/lib/database-availability";
-import { compileBlogMdx } from "@/lib/mdx/compile-blog-mdx";
+import { renderBlogMdx } from "@/lib/mdx/compile-blog-mdx";
 import { type BlogEntry, WritingsList } from "./blog-dialog";
 import Section from "./section";
 
@@ -19,12 +19,9 @@ export default async function Writings() {
   const posts = (
     await Promise.all(
       list.map(async (item): Promise<BlogEntry | null> => {
-        const post = await getBlogBySlug(item.slug);
-        if (!post) return null;
-        const [content, stats] = await Promise.all([
-          compileBlogMdx(post.content),
-          getBlogPostStats(item.slug),
-        ]);
+        const content = renderBlogMdx(item.slug);
+        if (!content) return null;
+        const stats = await getBlogPostStats(item.slug);
         return { ...item, content, stats };
       }),
     )

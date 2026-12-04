@@ -469,7 +469,10 @@ export function useCoverColor(src: string) {
   useEffect(() => {
     let cancelled = false;
     const img = new window.Image();
-    img.src = `/_next/image?url=${encodeURIComponent(src)}&w=64&q=75`;
+    // Cover hosts send CORS headers, so the canvas can read the image as-is.
+    // (There's no image optimizer to proxy it through on Cloudflare.)
+    img.crossOrigin = "anonymous";
+    img.src = src;
     img.onload = () => {
       if (cancelled) return;
       try {

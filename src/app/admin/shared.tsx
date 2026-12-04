@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-export type StoreMode = "github" | "local" | "none";
+export type StoreMode = "github" | "none";
 
 export async function adminFetch<T>(
   url: string,

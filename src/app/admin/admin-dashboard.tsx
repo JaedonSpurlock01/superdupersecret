@@ -23,9 +23,7 @@ type TabId = (typeof TABS)[number]["id"];
 
 const MODE_BANNER: Record<StoreMode, string> = {
   github:
-    "Saves are committed to GitHub. The live site updates after the redeploy finishes.",
-  local:
-    "Local mode: saves write files in this working tree. Commit and push to publish.",
+    "Saves are committed to GitHub. The live site updates after the next deploy.",
   none: "Editing is disabled: set ADMIN_GITHUB_TOKEN and ADMIN_GITHUB_REPO.",
 };
 

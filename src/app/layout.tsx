@@ -1,4 +1,3 @@
-import { Analytics } from "@vercel/analytics/react";
 import type { Metadata } from "next";
 import { Geist_Mono, Instrument_Sans } from "next/font/google";
 import "./globals.css";
@@ -75,7 +74,6 @@ export default async function RootLayout({
             </DatabaseFeaturesProvider>
           </SessionProvider>
         </ThemeProvider>
-        <Analytics />
       </body>
     </html>
   );

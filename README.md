@@ -1,39 +1,24 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Getting Started
+## Running and deploying
 
-First, run the development server:
+The site runs on Cloudflare Workers through [vinext](https://github.com/cloudflare/vinext) (Next.js on Vite). It needs Node 22.12+ (`nvm use` picks it up from `.nvmrc`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev      # local dev server on http://localhost:3000, running in workerd
+npm run build    # production build into .cloudflare/output
+npm run deploy   # build and deploy the jaedon-dev Worker (sign in once with `npx cf auth login`)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Worker settings, bindings and the `jaedon.dev` domains live in `cloudflare.config.ts`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Comments, likes, view counts and the guestbook use Postgres through Prisma. Production is the Neon project `jaedon-dev` (free plan), reached through the Cloudflare Hyperdrive config `jaedon-dev`. Local dev uses `DATABASE_URL` from `.env`. Apply new migrations to Neon with `DATABASE_URL=<neon url> npx prisma migrate deploy`.
 
-## Learn More
+### Secrets
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Set these on the Worker (dashboard, or `cf` CLI): `AUTH_SECRET`, `AUTH_GITHUB_ID`, `AUTH_GITHUB_SECRET` (GitHub OAuth app with callback `https://jaedon.dev/api/auth/callback/github`), and optionally `ADMIN_PASSWORD`, `ADMIN_GITHUB_TOKEN`, `ADMIN_GITHUB_REPO`, `COMMENT_ADMIN_GITHUB_IDS`.
 
 ## Admin editor
 
@@ -53,12 +38,12 @@ Environment variables:
 ADMIN_PASSWORD=...            # required; /admin returns 404 without it. Use a long random value.
 AUTH_SECRET=...               # already required for Auth.js; also signs the admin session cookie
 
-# Production (Vercel): saves are committed to GitHub, which triggers a redeploy.
+# Production: saves are committed to GitHub. Redeploy afterwards (`npm run deploy`).
 ADMIN_GITHUB_TOKEN=...        # fine-grained PAT, this repo only, "Contents: Read and write"
 ADMIN_GITHUB_REPO=owner/repo
 ADMIN_GITHUB_BRANCH=master    # optional, defaults to master
 ```
 
-- **Local dev without a GitHub token**: saves write straight to the working tree. Commit and push them yourself.
-- **Production without a GitHub token**: editing is disabled, because Vercel's filesystem doesn't persist writes.
+- **Local dev without a GitHub token**: also disabled now, since dev runs inside workerd. Set the GitHub token locally to edit.
+- **Production without a GitHub token**: editing is disabled, because Workers have no filesystem.
 - Changing `ADMIN_PASSWORD` or `AUTH_SECRET` signs out every session. Sessions last 12 hours.
