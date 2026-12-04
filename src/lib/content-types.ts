@@ -109,6 +109,8 @@ function validateBooks(value: unknown): Book[] {
         if (v) spine[key] = v;
       }
       if (s.font === "serif" || s.font === "sans") spine.font = s.font;
+      const aspect = Number(s.aspect);
+      if (s.aspect != null && aspect > 0 && aspect < 1) spine.aspect = aspect;
       if (Object.keys(spine).length > 0) book.spine = spine;
     }
     return book;

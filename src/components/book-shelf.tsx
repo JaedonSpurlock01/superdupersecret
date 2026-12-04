@@ -1,7 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  useRef,
+  useState,
+} from "react";
 import {
   BOOK_STATUS_LABEL,
   type Book,
@@ -11,9 +16,10 @@ import { cn } from "@/lib/utils";
 import { BOOK_COVER_SIZES, useBookSpread, useCoverColor } from "./book-spread";
 
 /**
- * Home page books as spines on a shelf that scrolls sideways. Clicking a
- * spine turns the book to face out; clicking its cover again opens it as a
- * spread (see BookSpread), flying from the shelf and back.
+ * Home page books as spines on a shelf that scrolls sideways. One book always
+ * faces out, the first on load. Clicking a spine (or arrowing to it) turns
+ * that book out instead; clicking its cover opens it as a spread (see
+ * BookSpread), flying from the shelf and back.
  *
  * Each book is a CSS 3D box hinged where spine meets cover. One angle,
  * `--shelf-turn`, drives both faces and the slot's width, so neighbours make
@@ -22,74 +28,78 @@ import { BOOK_COVER_SIZES, useBookSpread, useCoverColor } from "./book-spread";
  */
 export function BookShelf({ books }: { books: Book[] }) {
   const spread = useBookSpread(books);
-  const [pulledId, setPulledId] = useState<string | null>(null);
+  // One book is always out, starting with the first. Clicking elsewhere
+  // leaves it as is.
+  const [pulledId, setPulledId] = useState<string | null>(books[0]?.id ?? null);
   const shelfRef = useRef<HTMLUListElement>(null);
 
-  // Put the book back on a click elsewhere or Esc. The open spread is a
-  // dialog with its own Esc and backdrop, so leave those to it.
-  useEffect(() => {
-    if (!pulledId) return;
-    const dialogOpen = () => document.querySelector("dialog[open]") !== null;
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Element;
-      if (shelfRef.current?.contains(target) || dialogOpen()) return;
-      setPulledId(null);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !dialogOpen()) setPulledId(null);
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [pulledId]);
+  const pulled = books.find((book) => book.id === pulledId) ?? books[0];
 
-  const pulled = books.find((book) => book.id === pulledId);
+  // The shelf is one tab stop: arrow keys move along it, pulling each book
+  // out as they land on it.
+  const onKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+    const index = books.findIndex((book) => book.id === pulled?.id);
+    const next = {
+      ArrowLeft: index - 1,
+      ArrowUp: index - 1,
+      ArrowRight: index + 1,
+      ArrowDown: index + 1,
+      Home: 0,
+      End: books.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const book = books[Math.min(books.length - 1, Math.max(0, next))];
+    if (!book || book.id === pulled?.id) return;
+    setPulledId(book.id);
+    shelfRef.current
+      ?.querySelector<HTMLButtonElement>(`[data-book-id="${book.id}"]`)
+      ?.focus({ preventScroll: true });
+  };
 
   return (
     <div>
-      <ul ref={shelfRef} className="shelf" aria-label="Bookshelf">
+      <ul
+        ref={shelfRef}
+        className="shelf"
+        aria-label="Bookshelf"
+        onKeyDown={onKeyDown}
+      >
         {books.map((book) => (
           <ShelfBook
             key={book.id}
             book={book}
-            pulled={book.id === pulledId}
+            pulled={book.id === pulled?.id}
             cover={spread.coverProps(book.id)}
             onClick={(button) => {
-              if (book.id === pulledId) spread.open(book.id, button);
+              if (book.id === pulled?.id) spread.open(book.id, button);
               else setPulledId(book.id);
             }}
           />
         ))}
       </ul>
 
-      <p
-        className="mt-1 flex min-h-6 flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground"
-        aria-live="polite"
-      >
-        {pulled ? (
-          <>
-            <span className="font-semibold tracking-tight text-foreground">
-              {pulled.title}
-            </span>
-            <span>{pulled.author}</span>
-            <span aria-hidden="true">·</span>
-            <span>{BOOK_STATUS_LABEL[pulled.status]}</span>
-            <span aria-hidden="true">·</span>
-            <time dateTime={new Date(bookActivityTime(pulled)).toISOString()}>
-              {new Date(bookActivityTime(pulled)).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </time>
-          </>
-        ) : (
-          "Pick a spine to pull it out, then click the cover to open it."
-        )}
-      </p>
+      {pulled && (
+        <p
+          className="mt-1 flex min-h-6 flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground"
+          aria-live="polite"
+        >
+          <span className="font-semibold tracking-tight text-foreground">
+            {pulled.title}
+          </span>
+          <span>{pulled.author}</span>
+          <span aria-hidden="true">·</span>
+          <span>{BOOK_STATUS_LABEL[pulled.status]}</span>
+          <span aria-hidden="true">·</span>
+          <time dateTime={new Date(bookActivityTime(pulled)).toISOString()}>
+            {new Date(bookActivityTime(pulled)).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </time>
+        </p>
+      )}
       {spread.dialog}
     </div>
   );
@@ -97,6 +107,7 @@ export function BookShelf({ books }: { books: Book[] }) {
 
 /** Spine thickness at a 220px-tall book, in px. Thick books stay legible. */
 function spineWidth(book: Book) {
+  if (book.spine?.image && book.spine.aspect) return 220 * book.spine.aspect;
   if (!book.pages) return 26;
   return Math.min(58, Math.max(22, 14 + book.pages * 0.036));
 }
@@ -138,6 +149,8 @@ function ShelfBook({
       <button
         type="button"
         className="shelf-book-turn"
+        data-book-id={book.id}
+        tabIndex={pulled ? 0 : -1}
         aria-label={
           pulled ? `Open ${book.title}` : `${book.title} by ${book.author}`
         }

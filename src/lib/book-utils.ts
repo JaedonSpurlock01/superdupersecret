@@ -18,6 +18,8 @@ export type Book = {
 export type BookSpine = {
   /** A photo of the real spine; replaces the drawn one. */
   image?: string;
+  /** The photo's width ÷ height, so the spine keeps its real proportions. */
+  aspect?: number;
   background?: string;
   color?: string;
   font?: "serif" | "sans";

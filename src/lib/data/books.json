@@ -32,22 +32,6 @@
     }
   },
   {
-    "id": "myth-of-sisyphus",
-    "title": "The Myth of Sisyphus",
-    "author": "Albert Camus",
-    "image": "https://m.media-amazon.com/images/I/61-M36Jrb0L._AC_UF1000,1000_QL80_.jpg",
-    "status": "want_to_read",
-    "summary": "",
-    "addedAt": "2025-10-15T12:00:00.000Z",
-    "updatedAt": "2024-10-15T12:00:00.000Z",
-    "pages": 212,
-    "spine": {
-      "background": "#16181d",
-      "color": "#f4f2ec",
-      "font": "serif"
-    }
-  },
-  {
     "id": "count-of-monte-cristo",
     "title": "The Count of Monte Cristo",
     "author": "Alexandre Dumas",
@@ -60,134 +44,6 @@
     "spine": {
       "background": "#121212",
       "color": "#f4f2ec",
-      "font": "serif"
-    }
-  },
-  {
-    "id": "republic",
-    "title": "The Republic",
-    "author": "Plato",
-    "image": "https://m.media-amazon.com/images/I/91nYfNvYa7L._AC_UF1000,1000_QL80_.jpg",
-    "status": "reading",
-    "summary": "",
-    "addedAt": "2026-04-12T12:00:00.000Z",
-    "updatedAt": "2026-04-12T12:00:00.000Z",
-    "pages": 416,
-    "spine": {
-      "background": "#121212",
-      "color": "#f4f2ec",
-      "font": "serif"
-    }
-  },
-  {
-    "id": "i-am-a-cat",
-    "title": "I Am a Cat",
-    "author": "Natsume Sōseki",
-    "image": "https://covers.openlibrary.org/b/id/4693762-L.jpg",
-    "status": "want_to_read",
-    "summary": "",
-    "addedAt": "2026-11-30T12:00:00.000Z",
-    "updatedAt": "2026-11-30T12:00:00.000Z",
-    "pages": 431,
-    "spine": {
-      "background": "#e9d8b4",
-      "color": "#2b2118",
-      "font": "serif"
-    }
-  },
-  {
-    "id": "house-of-the-dead",
-    "title": "Notes from a Dead House",
-    "author": "Fyodor Dostoevsky",
-    "image": "https://covers.openlibrary.org/b/id/9415186-L.jpg",
-    "status": "want_to_read",
-    "summary": "",
-    "addedAt": "2026-11-30T12:00:00.000Z",
-    "updatedAt": "2026-11-30T12:00:00.000Z",
-    "pages": 340,
-    "spine": {
-      "background": "#2a2a2e",
-      "color": "#f4f2ec",
-      "font": "serif"
-    }
-  },
-  {
-    "id": "nicomachean-ethics",
-    "title": "Nicomachean Ethics",
-    "author": "Aristotle",
-    "image": "https://covers.openlibrary.org/b/id/12593945-L.jpg",
-    "status": "want_to_read",
-    "summary": "",
-    "addedAt": "2026-11-30T12:00:00.000Z",
-    "updatedAt": "2026-11-30T12:00:00.000Z",
-    "pages": 329,
-    "spine": {
-      "background": "#121212",
-      "color": "#f4f2ec",
-      "font": "serif"
-    }
-  },
-  {
-    "id": "black-tulip",
-    "title": "The Black Tulip",
-    "author": "Alexandre Dumas",
-    "image": "https://covers.openlibrary.org/b/id/14565101-L.jpg",
-    "status": "want_to_read",
-    "summary": "",
-    "addedAt": "2026-11-30T12:00:00.000Z",
-    "updatedAt": "2026-11-30T12:00:00.000Z",
-    "pages": 272,
-    "spine": {
-      "background": "#121212",
-      "color": "#f4f2ec",
-      "font": "serif"
-    }
-  },
-  {
-    "id": "alchemist",
-    "title": "The Alchemist",
-    "author": "Paulo Coelho",
-    "image": "https://covers.openlibrary.org/b/id/7414780-L.jpg",
-    "status": "want_to_read",
-    "summary": "",
-    "addedAt": "2026-11-30T12:00:00.000Z",
-    "updatedAt": "2026-11-30T12:00:00.000Z",
-    "pages": 197,
-    "spine": {
-      "background": "#d9a72e",
-      "color": "#1c1408",
-      "font": "serif"
-    }
-  },
-  {
-    "id": "island",
-    "title": "Island",
-    "author": "Aldous Huxley",
-    "image": "https://covers.openlibrary.org/b/id/6517573-L.jpg",
-    "status": "want_to_read",
-    "summary": "",
-    "addedAt": "2026-11-30T12:00:00.000Z",
-    "updatedAt": "2026-11-30T12:00:00.000Z",
-    "pages": 295,
-    "spine": {
-      "background": "#2f6f73",
-      "color": "#f4f2ec",
-      "font": "serif"
-    }
-  },
-  {
-    "id": "brave-new-world",
-    "title": "Brave New World",
-    "author": "Aldous Huxley",
-    "image": "https://covers.openlibrary.org/b/id/8231823-L.jpg",
-    "status": "want_to_read",
-    "summary": "",
-    "addedAt": "2026-11-30T12:00:00.000Z",
-    "updatedAt": "2026-11-30T12:00:00.000Z",
-    "pages": 241,
-    "spine": {
-      "background": "#f4f2ec",
-      "color": "#151515",
       "font": "serif"
     }
   },
@@ -224,19 +80,33 @@
     }
   },
   {
-    "id": "theo-of-golden",
-    "title": "Theo of Golden",
-    "author": "Allen Levi",
-    "image": "https://covers.openlibrary.org/b/id/15205233-L.jpg",
+    "id": "climber",
+    "title": "The Climber",
+    "author": "Shin'ichi Sakamoto",
+    "image": "https://covers.openlibrary.org/b/id/15164166-L.jpg",
     "status": "want_to_read",
     "summary": "",
-    "addedAt": "2026-11-30T12:00:00.000Z",
-    "updatedAt": "2026-11-30T12:00:00.000Z",
-    "pages": 400,
+    "addedAt": "2026-12-03T12:00:00.000Z",
+    "updatedAt": "2026-12-03T12:00:00.000Z",
+    "pages": 448,
     "spine": {
-      "background": "#e8dcc0",
-      "color": "#2b2118",
-      "font": "serif"
+      "image": "/books/spines/climber.png",
+      "aspect": 0.0846
+    }
+  },
+  {
+    "id": "shadow-slave",
+    "title": "Shadow Slave",
+    "author": "Guiltythree",
+    "image": "https://covers.openlibrary.org/b/id/15173101-L.jpg",
+    "status": "want_to_read",
+    "summary": "",
+    "addedAt": "2026-12-03T12:00:00.000Z",
+    "updatedAt": "2026-12-03T12:00:00.000Z",
+    "pages": 592,
+    "spine": {
+      "image": "/books/spines/shadow-slave.jpg",
+      "aspect": 0.2077
     }
   }
 ]
