@@ -39,6 +39,10 @@ const decoded = (img: HTMLImageElement | null | undefined) =>
 const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** A slight tilt, 2–5° either way, so no two photos lean alike. */
+const randomTilt = () =>
+  (Math.random() < 0.5 ? -1 : 1) * (2 + Math.random() * 3);
+
 export function AboutPhotoWord({
   word,
   photo,
@@ -54,6 +58,8 @@ export function AboutPhotoWord({
   // Fetch the full-size file as soon as the word is hovered or focused, so
   // it is usually ready before the click.
   const [warm, setWarm] = useState(false);
+  // Fixed for the server render, then rolled afresh each time the photo shows.
+  const [tilt, setTilt] = useState(-3);
   const busyRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const preloadRef = useRef<HTMLImageElement>(null);
@@ -123,19 +129,28 @@ export function AboutPhotoWord({
         type="button"
         aria-haspopup="dialog"
         onClick={show}
-        onPointerEnter={() => setWarm(true)}
-        onFocus={() => setWarm(true)}
+        onPointerEnter={() => {
+          setWarm(true);
+          if (!armed) setTilt(randomTilt());
+        }}
+        onFocus={() => {
+          setWarm(true);
+          if (!armed) setTilt(randomTilt());
+        }}
         className="group relative cursor-zoom-in text-foreground underline decoration-neutral-400 decoration-dotted underline-offset-4 outline-none transition-colors duration-200 hover:decoration-foreground focus-visible:decoration-foreground"
       >
         {word}
         <span
           aria-hidden="true"
-          style={{ viewTransitionName: flying ? FRAME_NAME : undefined }}
+          style={{
+            viewTransitionName: flying ? FRAME_NAME : undefined,
+            rotate: `${tilt.toFixed(2)}deg`,
+          }}
           className={cn(
-            "about-photo-frame pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 block size-36 origin-bottom -translate-x-1/2 -rotate-3 rounded-md border-2 border-neutral-100 bg-muted shadow-md dark:border-neutral-900",
+            "about-photo-frame pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 block size-36 origin-bottom -translate-x-1/2 rounded-md border-2 border-neutral-100 bg-muted shadow-md dark:border-neutral-900",
             armed
               ? "translate-y-0 scale-100 opacity-100 transition-none"
-              : "translate-y-1 scale-90 opacity-0 transition-[opacity,scale,translate] duration-200 ease-(--ease-out) group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-[opacity]",
+              : "translate-y-1 scale-90 opacity-0 transition-[opacity,scale,translate,rotate] duration-200 ease-(--ease-out) group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:scale-100 group-focus-visible:opacity-100 motion-reduce:transition-[opacity]",
             open && "invisible",
           )}
         >
