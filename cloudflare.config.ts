@@ -20,6 +20,13 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      // Only declared secrets reach the Worker: local dev fills them from
+      // .env, production from the Worker's secrets. A deploy fails if one is
+      // missing there, so declare only secrets set on the Worker.
+      ADMIN_PASSWORD: bindings.secret(),
+      AUTH_SECRET: bindings.secret(),
+      AUTH_GITHUB_ID: bindings.secret(),
+      AUTH_GITHUB_SECRET: bindings.secret(),
       // Neon project "jaedon-dev" (free plan). Local dev uses DATABASE_URL.
       HYPERDRIVE: bindings.hyperdrive({
         id: "ffde6886d6364f2c87b58f562a6d4a64",
