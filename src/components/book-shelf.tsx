@@ -106,6 +106,18 @@ export function BookShelf({ books }: { books: Book[] }) {
   );
 }
 
+/**
+ * A small lean, in degrees, so the row reads as books standing on a shelf
+ * rather than a grid. Seeded by id so each book keeps its lean between
+ * visits. Kept within ±0.8deg: two neighbours leaning together then close
+ * the 6px gap at the top at most, never overlap.
+ */
+function shelfTilt(id: string) {
+  let hash = 0;
+  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) | 0;
+  return ((Math.abs(hash) % 17) - 8) / 10;
+}
+
 /** Spine thickness at a 220px-tall book, in px. Thick books stay legible. */
 function spineWidth(book: Book) {
   if (book.spine?.image && book.spine.aspect) return 220 * book.spine.aspect;
@@ -138,6 +150,7 @@ function ShelfBook({
       style={
         {
           "--spine-w": `calc(var(--shelf-h) * ${spineWidth(book) / 220})`,
+          "--shelf-tilt": `${shelfTilt(book.id)}deg`,
         } as CSSProperties
       }
       onTransitionEnd={(event) => {

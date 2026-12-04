@@ -973,13 +973,19 @@ html[data-blog-flight="close"]::view-transition-new(.blog-flight) {
     var(--cover-w) *
     sin(var(--shelf-turn))
   );
+  /* Leans on its bottom edge, which stays on the shelf. */
+  rotate: var(--shelf-tilt, 0deg);
+  transform-origin: bottom center;
   transition:
     --shelf-turn 560ms var(--ease-drawer),
+    rotate 560ms var(--ease-drawer),
     translate 200ms var(--ease-out);
 }
 
+/* Turned out, it stands straight, so the cover flies off square. */
 .shelf-book[data-pulled] {
   --shelf-turn: 90deg;
+  rotate: 0deg;
 }
 
 @media (hover: hover) and (pointer: fine) {
