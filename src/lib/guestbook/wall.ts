@@ -15,6 +15,9 @@ const COLS = 7;
 const ROWS = 4;
 const CELL = { w: WALL.w / COLS, h: WALL.h / ROWS };
 
+/** The bolt-hole grid every climbing wall has, in wall units. */
+export const TNUT = 25;
+
 /** Holds that fit on the wall. The newest notes get them. */
 export const WALL_CELLS = COLS * ROWS;
 

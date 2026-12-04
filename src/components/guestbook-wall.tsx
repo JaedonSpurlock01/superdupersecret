@@ -17,10 +17,12 @@ import {
   nearestFreeSpot,
   placeHolds,
   type Spot,
+  TNUT,
   WALL,
   WALL_CELLS,
 } from "@/lib/guestbook/wall";
 import { cn } from "@/lib/utils";
+import { GuestbookClimber } from "./guestbook-climber";
 
 /**
  * The guestbook as a spray wall: a training board covered in holds, one set
@@ -36,6 +38,9 @@ import { cn } from "@/lib/utils";
  * which they can rewrite or take down. The wall shows the newest notes it
  * has room for, the way a gym strips old holds.
  *
+ * Nothing says so, but clicking the lowest hold twice puts a climber on the
+ * wall (see GuestbookClimber). Each hold they grab is read out as they go.
+ *
  * Styles live in globals.css under "Guestbook".
  */
 
@@ -45,8 +50,8 @@ const NAME_KEY = "guestbook:guestName";
 
 /** How long the wall stays on a hold before moving to the next. */
 const LOOP_MS = 5000;
-/** The bolt-hole grid every climbing wall has, in wall units. */
-const TNUT = 25;
+/** Two clicks on a hold this close together count as a double click. */
+const DOUBLE_MS = 400;
 /** The free spot's hold. It sits on the wall like one but is not a note. */
 const OPEN = "open";
 const OPEN_SEED = hash(OPEN);
@@ -87,6 +92,9 @@ const toNote = (e: GuestbookEntryJson): Note => {
     seed: hash(e.id),
   };
 };
+
+const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const fill = (hue: number) => `oklch(var(--gb-hold-l) var(--gb-hold-c) ${hue})`;
 
@@ -162,6 +170,10 @@ export function GuestbookWall({
   const [inviting, setInviting] = useState(false);
   const [inView, setInView] = useState(false);
 
+  // The climber, once someone finds them.
+  const [climbing, setClimbing] = useState(false);
+  const lastClick = useRef({ id: "", at: 0 });
+
   const notes = entries.map(toNote);
   const mine = notes.find((note) => note.id === mineId) ?? null;
   const others = notes.filter((note) => note.id !== mineId);
@@ -219,6 +231,11 @@ export function GuestbookWall({
     active && order.length > 1
       ? order[(order.indexOf(active) + 1) % order.length].id
       : null;
+  // Where a climb starts: the lowest hold on the wall.
+  const startHold = order.reduce<Hold | null>(
+    (lowest, hold) => (lowest && lowest.y >= hold.y ? lowest : hold),
+    null,
+  );
 
   // The server sent the notes; only this device knows which one is its own.
   useEffect(() => {
@@ -244,6 +261,7 @@ export function GuestbookWall({
     pinned ||
     inviting ||
     confirming ||
+    climbing ||
     !inView;
   useEffect(() => {
     if (paused || !nextId) return;
@@ -282,6 +300,7 @@ export function GuestbookWall({
     setConfirming(false);
     setInviting(false);
     setPinned(false);
+    setClimbing(false);
     setSetting(true);
   };
 
@@ -437,6 +456,16 @@ export function GuestbookWall({
               </g>
             );
           })}
+
+          {climbing && !setting && startHold && (
+            <GuestbookClimber
+              holds={order}
+              startId={startHold.id}
+              hue={startHold.hue}
+              onGrab={setActiveId}
+              onDone={() => setClimbing(false)}
+            />
+          )}
         </svg>
 
         {/* The holds, for fingers, keyboards and screen readers. */}
@@ -477,6 +506,21 @@ export function GuestbookWall({
                 onBlur={() => (open ? setInviting(false) : setFocused(false))}
                 onClick={() => {
                   if (open) return start();
+                  const now = performance.now();
+                  const twice =
+                    lastClick.current.id === hold.id &&
+                    now - lastClick.current.at < DOUBLE_MS;
+                  lastClick.current = { id: hold.id, at: twice ? 0 : now };
+                  if (
+                    twice &&
+                    hold.id === startHold?.id &&
+                    !climbing &&
+                    !prefersReducedMotion()
+                  ) {
+                    setPinned(false);
+                    setClimbing(true);
+                    return;
+                  }
                   setConfirming(false);
                   // A second click on the hold being read lets it go again.
                   setPinned(!(pinned && hold.id === active?.id));

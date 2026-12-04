@@ -1797,6 +1797,119 @@ html.space-mode .hero-card > section {
   }
 }
 
+/* The climber nobody mentions (see GuestbookClimber): flat shapes in the
+   holds' own pastels. The shirt takes the start hold's hue; the beanie, shoes
+   and chalk bag sit across the wheel from it. */
+.gb-climber {
+  --gb-skin: oklch(0.8 0.055 62);
+  --gb-pants: oklch(0.42 0.03 255);
+  --gb-chalk: oklch(0.96 0.01 90);
+  --gb-shirt: oklch(
+    var(--gb-hold-l) var(--gb-hold-c) var(--gb-climber-hue, 235)
+  );
+  --gb-kit-hue: calc(var(--gb-climber-hue, 235) + 150);
+  --gb-kit: oklch(var(--gb-hold-l) var(--gb-hold-c) var(--gb-kit-hue));
+  /* The page's own colour, as the bolts use. */
+  --gb-page: white;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.dark .gb-climber {
+  --gb-pants: oklch(0.56 0.035 255);
+  --gb-page: var(--color-neutral-900);
+}
+
+/* Each part's width, in wall units. */
+.gb-climber-legs {
+  --w: 8.5;
+  stroke: var(--gb-pants);
+}
+
+.gb-climber-shoes {
+  --w: 7;
+  stroke: var(--gb-kit);
+}
+
+.gb-climber-arms {
+  --w: 6.2;
+  stroke: var(--gb-skin);
+}
+
+.gb-climber-sleeves {
+  --w: 7.6;
+  stroke: var(--gb-shirt);
+}
+
+/* Chalked up. */
+.gb-climber-hands {
+  --w: 7.6;
+  stroke: color-mix(in oklab, var(--gb-skin) 45%, var(--gb-chalk));
+}
+
+.gb-climber-hips {
+  --w: 10;
+  stroke: var(--gb-pants);
+}
+
+.gb-climber-torso {
+  --w: 5;
+  fill: var(--gb-shirt);
+  stroke: var(--gb-shirt);
+}
+
+.gb-climber-neck {
+  --w: 4.6;
+  stroke: var(--gb-skin);
+}
+
+.gb-climber path {
+  stroke-width: var(--w);
+}
+
+.gb-climber-head {
+  fill: var(--gb-skin);
+}
+
+.gb-climber-beanie {
+  fill: var(--gb-kit);
+}
+
+.gb-climber-brim {
+  --w: 3;
+  stroke: oklch(
+    calc(var(--gb-hold-l) - 0.12) var(--gb-hold-c) var(--gb-kit-hue)
+  );
+}
+
+.gb-climber-bag {
+  fill: var(--gb-kit);
+}
+
+.gb-climber-chalk {
+  --w: 2.2;
+  stroke: var(--gb-chalk);
+}
+
+/* The outline: every part again, a little wider, in the page's colour. */
+.gb-climber-halo path,
+.gb-climber-halo circle {
+  fill: none;
+  stroke: var(--gb-page);
+  stroke-width: calc(var(--w) + 3.5);
+}
+
+.gb-climber-halo .gb-climber-torso {
+  fill: var(--gb-page);
+}
+
+.gb-climber-halo circle {
+  --w: 0;
+  fill: var(--gb-page);
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Holds still appear and fade; nothing spins or grows. */
   .gb-hold,
