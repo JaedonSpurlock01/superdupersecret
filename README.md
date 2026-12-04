@@ -10,7 +10,7 @@ npm run build    # production build into .cloudflare/output
 npm run deploy   # build and deploy the jaedon-dev Worker (sign in once with `npx cf auth login`)
 ```
 
-Worker settings, bindings and the `jaedon.dev` domains live in `cloudflare.config.ts`.
+Pushes to `master` deploy automatically through Cloudflare Workers Builds (deploy command `npm run deploy`, Node from `.nvmrc`). Worker settings, bindings and the `jaedon.dev` domains live in `cloudflare.config.ts`.
 
 ### Database
 
@@ -38,7 +38,7 @@ Environment variables:
 ADMIN_PASSWORD=...            # required; /admin returns 404 without it. Use a long random value.
 AUTH_SECRET=...               # already required for Auth.js; also signs the admin session cookie
 
-# Production: saves are committed to GitHub. Redeploy afterwards (`npm run deploy`).
+# Production: saves are committed to GitHub, and the push redeploys through Workers Builds.
 ADMIN_GITHUB_TOKEN=...        # fine-grained PAT, this repo only, "Contents: Read and write"
 ADMIN_GITHUB_REPO=owner/repo
 ADMIN_GITHUB_BRANCH=master    # optional, defaults to master
