@@ -13,6 +13,11 @@ export type Book = {
   pages?: number;
   /** How the spine looks on the shelf. Unset, it takes the cover's colour. */
   spine?: BookSpine;
+  /**
+   * Bound on the right and read right to left, as manga are: it turns out on
+   * the shelf and opens as a spread the other way round.
+   */
+  rtl?: boolean;
 };
 
 export type BookSpine = {

@@ -181,6 +181,23 @@ export function BooksEditor({ initial }: { initial: Book[] }) {
                       })
                     }
                   />
+                  <Field label="Reads">
+                    {(id) => (
+                      <select
+                        id={id}
+                        className={inputClass}
+                        value={book.rtl ? "rtl" : "ltr"}
+                        onChange={(e) =>
+                          update(book.id, {
+                            rtl: e.target.value === "rtl" || undefined,
+                          })
+                        }
+                      >
+                        <option value="ltr">Left to right</option>
+                        <option value="rtl">Right to left (manga)</option>
+                      </select>
+                    )}
+                  </Field>
                   <Field label="Spine font">
                     {(id) => (
                       <select

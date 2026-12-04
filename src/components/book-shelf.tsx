@@ -147,6 +147,7 @@ function ShelfBook({
     <li
       className="shelf-book"
       data-pulled={pulled || undefined}
+      data-rtl={book.rtl || undefined}
       style={
         {
           "--spine-w": `calc(var(--shelf-h) * ${spineWidth(book) / 220})`,

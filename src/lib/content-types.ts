@@ -99,6 +99,7 @@ function validateBooks(value: unknown): Book[] {
       }
       book.pages = pages;
     }
+    if (b.rtl === true) book.rtl = true;
     if (b.spine && typeof b.spine === "object") {
       const s = b.spine as Record<string, unknown>;
       const spine: BookSpine = {};

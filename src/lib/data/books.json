@@ -92,7 +92,8 @@
     "spine": {
       "image": "/books/spines/climber.png",
       "aspect": 0.0846
-    }
+    },
+    "rtl": true
   },
   {
     "id": "shadow-slave",

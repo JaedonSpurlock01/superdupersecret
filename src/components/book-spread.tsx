@@ -227,6 +227,9 @@ function BookSpread({ ref, book }: { ref: Ref<SpreadHandle>; book: Book }) {
   const coverRef = useRef<HTMLDivElement>(null);
   const shadeRef = useRef<HTMLDivElement>(null);
   const color = useCoverColor(book.image);
+  // A right-to-left book is hinged on its right edge, so the cover swings
+  // the other way.
+  const coverSign = book.rtl ? 1 : -1;
 
   // Tilt (rx, ry) and cover angle are springs written straight to
   // `transform` in one rAF loop: no React renders while it moves, and any
@@ -248,7 +251,7 @@ function BookSpread({ ref, book }: { ref: Ref<SpreadHandle>; book: Book }) {
     if (bookRef.current)
       bookRef.current.style.transform = `rotateX(${s.rx.x}deg) rotateY(${s.ry.x}deg)`;
     if (coverRef.current)
-      coverRef.current.style.transform = `rotateY(${-s.cover.x}deg)`;
+      coverRef.current.style.transform = `rotateY(${coverSign * s.cover.x}deg)`;
     if (shadeRef.current)
       shadeRef.current.style.opacity = String(Math.max(0, 1 - s.cover.x / 110));
   };
@@ -387,10 +390,17 @@ function BookSpread({ ref, book }: { ref: Ref<SpreadHandle>; book: Book }) {
   const added = formatDate(book.addedAt);
 
   return (
-    // The closed book lands on the right half; the cover swings out left.
-    <div className="flex w-[calc(var(--book-w)*2)] justify-end [--book-w:min(300px,44vw)]">
+    // The closed book lands on the right half and the cover swings out left;
+    // a right-to-left book mirrors that.
+    <div
+      className={cn(
+        "flex w-[calc(var(--book-w)*2)] [--book-w:min(300px,44vw)]",
+        book.rtl ? "justify-start" : "justify-end",
+      )}
+    >
       <div
         className="book-stage book-flight"
+        data-rtl={book.rtl || undefined}
         style={
           {
             "--book-color": color,

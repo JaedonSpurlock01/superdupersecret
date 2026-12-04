@@ -902,6 +902,66 @@ html[data-blog-flight="close"]::view-transition-new(.blog-flight) {
   pointer-events: none;
 }
 
+/* Right to left (manga): bound on the right, so everything hinged on the
+   left edge above is mirrored onto the right. The cover's swing direction is
+   flipped in BookSpread. */
+.book-stage[data-rtl] .book-body {
+  transform-origin: 100% 50% calc(var(--book-d) / -2);
+}
+
+.book-stage[data-rtl] .book-back {
+  border-radius: 4px 2px 2px 4px;
+}
+
+.book-stage[data-rtl] .book-spine {
+  left: auto;
+  right: 0;
+  transform-origin: left center;
+  transform: translateX(100%) rotateY(90deg);
+}
+
+.book-stage[data-rtl] .book-edge-fore {
+  left: auto;
+  right: calc(100% - 3px);
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+}
+
+.book-stage[data-rtl] .book-edge-head,
+.book-stage[data-rtl] .book-edge-tail {
+  left: 3px;
+  right: 0;
+}
+
+.book-stage[data-rtl] .book-page {
+  inset: 3px 0 3px 3px;
+  border-radius: 2px 0 0 2px;
+}
+
+.book-stage[data-rtl] .book-page::before {
+  background: linear-gradient(270deg, rgb(0 0 0 / 0.16), transparent 12%);
+}
+
+.book-stage[data-rtl] .book-page-shade {
+  background: linear-gradient(270deg, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0.15));
+}
+
+.book-stage[data-rtl] .book-cover {
+  transform-origin: right center;
+}
+
+.book-stage[data-rtl] .book-cover-face {
+  border-radius: 4px 2px 2px 4px;
+}
+
+.book-stage[data-rtl] .book-cover-inside {
+  border-radius: 2px 4px 4px 2px;
+}
+
+.book-stage[data-rtl] .book-cover-inside::before {
+  background: linear-gradient(90deg, rgb(0 0 0 / 0.16), transparent 12%);
+}
+
 /* Bookshelf: spines on a shelf that turn to show their cover (see BookShelf).
    One angle drives the faces and the slot width, so the shelf closes up
    around a turning book with no gaps. */
@@ -1095,6 +1155,33 @@ html[data-blog-flight="close"]::view-transition-new(.blog-flight) {
     transparent 8%
   );
   pointer-events: none;
+}
+
+/* Right to left (manga): the spine is on the cover's right, so it hinges on
+   its left edge and the cover turns out to its left. */
+.shelf-book[data-rtl] .shelf-spine {
+  left: auto;
+  right: calc(var(--spine-w) * cos(var(--shelf-turn)) - var(--spine-w));
+  border-radius: 1px 2px 2px 1px;
+  transform-origin: left center;
+  transform: rotateY(var(--shelf-turn));
+}
+
+.shelf-book[data-rtl] .shelf-cover {
+  left: auto;
+  right: calc(var(--spine-w) * cos(var(--shelf-turn)));
+  border-radius: 3px 1px 1px 3px;
+  transform-origin: right center;
+  transform: rotateY(calc(var(--shelf-turn) - 90deg));
+}
+
+.shelf-book[data-rtl] .shelf-cover::after {
+  background: linear-gradient(
+    270deg,
+    rgb(0 0 0 / 0.24),
+    rgb(255 255 255 / 0.12) 3%,
+    transparent 8%
+  );
 }
 
 @media (prefers-reduced-motion: reduce) {
